@@ -1,185 +1,283 @@
-import { useState } from 'react'
-import { NavLink, useLocation } from 'react-router'
-import { IoChevronForwardOutline } from 'react-icons/io5'
-import { BiRadioCircle } from "react-icons/bi"
+import { useEffect, useState } from 'react'
+import { useNavigate, useLocation } from 'react-router'
+import { FaPlus } from 'react-icons/fa6'
+import { IoCloseOutline } from 'react-icons/io5'
 
+import Tooltip from '~/components/tooltip'
 import { useClickOutside } from '~/hooks/useClickOutside'
-import { useListMenu, type TMenu } from '~/components/sidebar/menus'
-import RoundedTriangle from '~/shapes/triangle'
+import { useListMenu } from '~/components/sidebar/menus'
+import type { TChildMenu, TMenu } from '~/components/sidebar/menus'
+import SubMenu from '~/components/sidebar/subMenu'
 
-const isPathActive = (path: string, pathname: string) =>
-  pathname === path || pathname.startsWith(`${path}/`)
+type TSidebarProps = {
+  mobileOpen?: boolean
+  onCloseMobile?: () => void
+}
 
-const hasActiveChild = (menu: TMenu, pathname: string): boolean =>
-  !!menu.children?.some(
-    (child) =>
-      (child.path && isPathActive(child.path, pathname)) || hasActiveChild(child, pathname),
+const isHoverDevice = () =>
+  typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches
+
+const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
+  const [showSidebar, setShowSidebar] = useState(false)
+  const [selectedMenu, setSelectedMenu] = useState<TMenu | null>(null)
+
+  const menus = useListMenu()
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const sidebarRef = useClickOutside<HTMLDivElement>(
+    () => setShowSidebar(false),
+    {
+      enabled: showSidebar,
+      escape: true,
+    },
   )
 
-const renderBadge = (value: number) => {
-  const maxValue = value > 99 ? '99+' : value
+  const getTotalBadge = (menu: TChildMenu): number => {
+    const selfBadge = menu.badge ?? 0
+
+    if (!menu.children?.length) {
+      return selfBadge
+    }
+
+    return (
+      selfBadge +
+      menu.children.reduce((total, child) => total + getTotalBadge(child), 0)
+    )
+  }
+
+  const isActiveMenu = (menu: TMenu) => {
+    const checkPath = (items: TMenu['children']): boolean => {
+      if (!items) return false
+
+      return items.some((item) => {
+        const active =
+          item.path &&
+          (location.pathname === item.path ||
+            location.pathname.startsWith(`${item.path}/`))
+
+        return Boolean(active) || checkPath(item.children)
+      })
+    }
+
+    const isDirectActive =
+      menu.path &&
+      (location.pathname === menu.path ||
+        location.pathname.startsWith(`${menu.path}/`))
+
+    return Boolean(isDirectActive) || checkPath(menu.children)
+  }
+
+  useEffect(() => {
+    const activeMenu = menus.find((menu) => isActiveMenu(menu))
+    setSelectedMenu(activeMenu ?? menus[0] ?? null)
+    setShowSidebar(false)
+    onCloseMobile?.()
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile?.()
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [mobileOpen, onCloseMobile])
+
+  const handleSelectMenu = (menu: TMenu) => {
+    setSelectedMenu(menu)
+
+    if (!menu.children?.length) {
+      if (menu.path) {
+        navigate(menu.path)
+        setShowSidebar(false)
+        onCloseMobile?.()
+      }
+      return
+    }
+
+    setShowSidebar((prev) => (selectedMenu?.id === menu.id ? !prev : true))
+  }
+
+  const handleHoverMenu = (menu: TMenu) => {
+    if (!isHoverDevice()) return
+    setSelectedMenu(menu)
+    setShowSidebar(true)
+  }
+
+  const renderRailButtons = () =>
+    menus.map((menu) => {
+      const Icon = menu.icon
+      const active = isActiveMenu(menu)
+      const focused = selectedMenu?.id === menu.id
+      const hasChildren = Boolean(menu.children?.length)
+      const hasBadge = getTotalBadge(menu) > 0
+
+      return (
+        <Tooltip key={menu.id} label={menu.label} wFull>
+          <button
+            type="button"
+            aria-label={menu.label}
+            onClick={() => handleSelectMenu(menu)}
+            onMouseEnter={() => handleHoverMenu(menu)}
+            className={`w-full h-9 md:h-8 relative flex items-center justify-center rounded-md transition-colors duration-300 cursor-pointer
+              ${active
+                ? 'bg-theme-accent text-theme-on-accent shadow-sm'
+                : focused
+                  ? 'bg-white/15 text-theme-rail-active'
+                  : 'text-theme-rail-text hover:text-theme-rail-active hover:bg-white/10'
+              }`}
+          >
+            {Icon && <Icon size={20} />}
+
+            <div className="w-fit flex flex-row items-center absolute gap-0.5 -top-0.5 right-0">
+              {hasBadge && (
+                <span className="w-1.5 h-1.5 rounded-full bg-danger ring-1 ring-theme-rail transition-colors duration-300" />
+              )}
+              {hasChildren && (
+                <span className="pointer-events-none flex h-1.5 w-1.5 items-center justify-center rounded-full bg-theme-rail text-theme-rail-active ring-1 ring-theme-border-subtle">
+                  <FaPlus size={6} />
+                </span>
+              )}
+            </div>
+          </button>
+        </Tooltip>
+      )
+    })
+
+  const renderPanelContent = (isMobileDrawer = false) =>
+    selectedMenu && (
+      <>
+        <div className="w-full flex items-center gap-3 pb-4 border-b border-theme-border transition-colors duration-300">
+          {selectedMenu.icon && (
+            <selectedMenu.icon
+              size={18}
+              className="text-theme-accent shrink-0 transition-colors duration-300"
+            />
+          )}
+
+          <span className="font-bold text-sm flex-1 truncate text-theme-text transition-colors duration-300">
+            {selectedMenu.label}
+          </span>
+
+          {isMobileDrawer && (
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              onClick={onCloseMobile}
+              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-theme-text-secondary transition-colors duration-300 hover:bg-theme-hover hover:text-theme-text"
+            >
+              <IoCloseOutline size={18} />
+            </button>
+          )}
+        </div>
+
+        {/* Daftar Submenu Hanya Muncul Jika Punya Children */}
+        {Boolean(selectedMenu.children?.length) ? (
+          <div className="w-full flex-1 overflow-y-auto overflow-x-hidden pt-4 pr-1 no-scrollbar">
+            <SubMenu
+              menus={selectedMenu.children!}
+              onNavigate={() => {
+                setShowSidebar(false)
+                onCloseMobile?.()
+              }}
+            />
+          </div>
+        ) : (
+          isMobileDrawer &&
+          selectedMenu.path && (
+            <div className="pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  navigate(selectedMenu.path!)
+                  onCloseMobile?.()
+                }}
+                className="w-full rounded-md bg-theme-accent-soft px-3 py-2 text-left text-sm font-semibold text-theme-accent transition-colors duration-300"
+              >
+                Open {selectedMenu.label}
+              </button>
+            </div>
+          )
+        )}
+      </>
+    )
 
   return (
-    <span className="shrink-0 text-xs px-2 py-1 rounded-full bg-[#3a3c3c] min-w-8 flex items-center justify-center">
-      {maxValue}
-    </span>
-  )
-}
-
-const getMenuBadge = (item: TMenu): number | null => {
-  if (item.badge != null) {
-    return item.badge
-  }
-
-  if (!item.children?.length) {
-    return null
-  }
-
-  const total = item.children.reduce(
-    (sum, child) => sum + (getMenuBadge(child) ?? 0),
-    0
-  )
-
-  return total > 0 ? total : null
-}
-
-const itemBase =
-  'group relative w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400'
-
-const itemIdle = 'text-sidebar-muted hover:bg-sidebar-hover hover:text-white'
-
-const itemActiveTop =
-  'bg-sidebar-active text-white before:absolute before:left-0 before:top-1/2 before:h-5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-indigo-400'
-
-const itemActiveChild = 'bg-sidebar-active text-white'
-
-const MenuItem = ({ item, setShowMenu, isParent }: { item: TMenu, setShowMenu?: (val: boolean) => void, isParent: boolean }) => {
-  const { pathname } = useLocation()
-  const Icon = item.icon
-  const badge = getMenuBadge(item)
-  const hasChildren = !!item.children?.length
-  const isChildActive = hasChildren && hasActiveChild(item, pathname)
-
-  const [manualOpen, setManualOpen] = useState(false)
-  const open = isChildActive || manualOpen
-
-  const content = (
     <>
-      {isParent && Icon && (
-        <span className="w-7 flex items-center justify-start">
-          <Icon size={20} />
-        </span>
-      )}
-      {!isParent && (
-        <span className="w-7 flex items-center justify-start">
-          <BiRadioCircle size={10} />
-        </span>
-      )}
-      <span className="flex-1 text-left uppercase font-light">{item.label}</span>
+      {/* Tablet & Desktop Rail + Flyout */}
+      <div
+        ref={sidebarRef}
+        className="hidden md:flex w-fit h-full shrink-0 relative z-100"
+        onMouseEnter={() => {
+          if (isHoverDevice()) setShowSidebar(true)
+        }}
+        onMouseLeave={() => {
+          if (isHoverDevice()) setShowSidebar(false)
+        }}
+      >
+        <div className="w-12 h-full bg-theme-rail flex flex-col gap-5 p-2 z-101 text-theme-rail-active border-r border-theme-border-subtle transition-colors duration-300">
+          <div className="w-full min-h-10 flex items-center justify-center font-bold">
+            <img src="/vite.png" alt="logo" className="w-6 h-6 object-contain" />
+          </div>
 
-      {badge && renderBadge(badge)}
-    </>
-  )
+          <div className="w-full flex flex-col gap-4 items-center">
+            {renderRailButtons()}
+          </div>
+        </div>
 
-  return (
-    <div className="w-full flex flex-col">
-      {hasChildren ? (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-disabled={isChildActive}
-          className={`${itemBase} cursor-pointer ${isChildActive ? 'text-white' : itemIdle}`}
-          onClick={() => {
-            if (!isChildActive) setManualOpen((prev) => !prev)
-          }}
-        >
-          {content}
-          <IoChevronForwardOutline
-            size={20}
-            className={`transition-transform ${open ? 'rotate-90' : ''}`}
-          />
-        </button>
-      ) : item.path ? (
-        <NavLink
-          to={item.path}
-          onClick={() => setShowMenu?.(false)}
-          className={({ isActive }) =>
-            `${itemBase} ${isParent ? '' : 'py-1.5 font-normal'} ${isActive ? (isParent ? itemActiveTop : itemActiveChild) : itemIdle
-            }`
-          }
-        >
-          {content}
-        </NavLink>
-      ) : (
-        <div className="ml-5.5 mt-1 flex flex-col gap-0.5 border-l border-sidebar-border pl-3">{content}</div>
-      )}
-
-      {hasChildren && (
         <div
-          className={`grid transition-[grid-template-rows,visibility] duration-300 ease-in-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] invisible'
+          className={`
+            w-64 lg:w-72 h-full absolute top-0
+            bg-theme-surface text-theme-text
+            z-100 p-4
+            flex flex-col
+            transition-all duration-300
+            border-r border-theme-border shadow-lg
+            ${showSidebar && selectedMenu
+              ? 'left-12 opacity-100'
+              : '-left-72 opacity-0 pointer-events-none'
+            }
+          `}
+        >
+          {renderPanelContent(false)}
+        </div>
+      </div>
+
+      {/* Mobile Drawer (< md) */}
+      <div
+        className={`fixed inset-0 z-100 md:hidden transition-opacity duration-300 ${mobileOpen
+          ? 'opacity-100 pointer-events-auto'
+          : 'opacity-0 pointer-events-none'
+          }`}
+      >
+        <div
+          className="absolute inset-0 bg-black/50 backdrop-blur-[1px]"
+          onClick={onCloseMobile}
+        />
+
+        <div
+          className={`relative z-10 flex h-full w-fit max-w-[90vw] transition-transform duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'
             }`}
         >
-          <div className="min-h-0 overflow-hidden">
-            {isParent && (
-              <div className="pt-1 ml-5 pl-4 flex flex-col gap-2 border-l border-l-gray-200 border-dashed">
-                <div className="flex flex-col gap-2 pt-1">
-                  {item.children!.map((child) => (
-                    <MenuItem key={child.id} item={child} setShowMenu={setShowMenu} isParent={false} />
-                  ))}
-                </div>
-              </div>
-            )}
+          <div className="w-13 h-full bg-theme-rail flex flex-col gap-5 p-2 text-theme-rail-active border-r border-theme-border-subtle transition-colors duration-300">
+            <div className="w-full min-h-10 flex items-center justify-center font-bold">
+              <img src="/vite.png" alt="logo" className="w-6 h-6 object-contain" />
+            </div>
 
-            {!isParent && (
-              <div className="pt-1 ml-4 pl-3 flex flex-col gap-2 mt-1">
-                {item.children!.map((child) => (
-                  <MenuItem key={child.id} item={child} setShowMenu={setShowMenu} isParent={false} />
-                ))}
-              </div>
-            )}
+            <div className="w-full flex flex-col gap-4 items-center overflow-y-auto no-scrollbar">
+              {renderRailButtons()}
+            </div>
+          </div>
+
+          <div className="w-[min(17rem,calc(90vw-3.25rem))] h-full bg-theme-surface text-theme-text p-4 flex flex-col border-r border-theme-border shadow-2xl transition-colors duration-300">
+            {renderPanelContent(true)}
           </div>
         </div>
-      )}
-    </div>
-  )
-}
-
-const Sidebar = () => {
-  const [showMenu, setShowMenu] = useState(false)
-  const menus = useListMenu()
-
-  const sidebarRef = useClickOutside<HTMLDivElement>(() => setShowMenu(false), {
-    enabled: showMenu,
-    escape: true,
-  })
-
-  return (
-    <div ref={sidebarRef} className={`w-80 min-h-full shadow text-md fixed duration-300 ${showMenu ? 'left-0' : '-left-80'} bg-sidebar text-white z-11`}>
-      <div className="w-full h-full flex flex-col gap-10 p-5 relative">
-        <div className={`absolute h-screen top-0 -right-3 md:-right-10 w-5 md:w-10 flex flex-col justify-center duration-300 ${showMenu ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-          <div
-            className={`w-full flex flex-col items-center animate-bounce md:animate-none justify-center duration-300 cursor-pointer ${showMenu ? 'h-[20%]' : 'h-[20%] md:h-[40%]'}`}
-            onClick={() => setShowMenu((prev) => !prev)}
-          >
-            <RoundedTriangle
-              corners={{ topLeft: 0, bottomLeft: 0, bottomRight: 0 }}
-              className="w-3 md:w-10 h-3 md:h-10 shrink-0 bg-sidebar hidden md:flex"
-            />
-            <div className="flex-1 min-h-0 w-full bg-sidebar rounded md:rounded-none">&nbsp;</div>
-            <RoundedTriangle
-              corners={{ topLeft: 0, bottomLeft: 0, bottomRight: 0 }}
-              className="w-3 md:w-10 h-3 md:h-10 shrink-0 rotate-90 bg-sidebar hidden md:flex"
-            />
-          </div>
-        </div>
-        <div className="font-light text-xl">T</div>
-        <nav className="w-full flex flex-col gap-4">
-          {menus.map((menu) => (
-            <MenuItem key={menu.id} item={menu} setShowMenu={setShowMenu} isParent={true} />
-          ))}
-        </nav>
       </div>
-    </div>
+    </>
   )
 }
 

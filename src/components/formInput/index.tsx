@@ -28,18 +28,24 @@ const BaseInput = ({
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <label htmlFor={id} className={`text-sm font-medium ${error ? 'text-red-500' : ''}`}>
-          {label} {required && <span className="text-red-500">*</span>}
+        <label
+          htmlFor={id}
+          className={`text-sm font-medium transition-colors duration-300 ${error ? 'text-danger' : 'text-theme-text'}`}
+        >
+          {label} {required && <span className="text-danger">*</span>}
         </label>
       )}
       <div
-        className={`flex w-full flex-row rounded border border-gray-400 py-1 duration-300 ${error ? 'border-red-500' : 'focus:border-blue-500'}`}
+        className={`flex w-full flex-row rounded border bg-theme-surface text-theme-text py-1 transition-colors duration-300 ${error
+          ? 'border-danger'
+          : 'border-theme-border focus-within:border-theme-accent hover:border-theme-accent/70'
+          }`}
       >
         {iconLeft && (
           <button
             type="button"
             onClick={onClickIconLeft}
-            className={`flex w-7 shrink-0 items-center justify-center ${onClickIconLeft ? 'cursor-pointer' : ''} ${error ? 'text-red-500' : ''}`}
+            className={`flex w-7 shrink-0 items-center justify-center transition-colors duration-300 ${onClickIconLeft ? 'cursor-pointer' : ''} ${error ? 'text-danger' : 'text-theme-text-secondary hover:text-theme-accent'}`}
           >
             {iconLeft}
           </button>
@@ -48,7 +54,7 @@ const BaseInput = ({
         <input
           id={id}
           aria-invalid={!!error}
-          className={`w-full px-2 outline-none ${className ?? ''}`}
+          className={`w-full bg-transparent px-2 text-theme-text placeholder:text-theme-text-muted transition-colors duration-300 outline-none disabled:cursor-not-allowed disabled:opacity-50 ${className ?? ''}`}
           {...props}
         />
 
@@ -56,13 +62,13 @@ const BaseInput = ({
           <button
             type="button"
             onClick={onClickIconRight}
-            className={`flex w-7 shrink-0 items-center justify-center ${onClickIconRight ? 'cursor-pointer' : ''} ${error ? 'text-red-500' : ''}`}
+            className={`flex w-7 shrink-0 items-center justify-center transition-colors duration-300 ${onClickIconRight ? 'cursor-pointer' : ''} ${error ? 'text-danger' : 'text-theme-text-secondary hover:text-theme-accent'}`}
           >
             {iconRight}
           </button>
         )}
       </div>
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   )
 }

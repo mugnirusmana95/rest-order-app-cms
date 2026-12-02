@@ -1,13 +1,16 @@
+import { useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 
 import { useIsAuthed } from '~/stores/auth'
 
 import Sidebar from '~/components/sidebar'
+import Themebar from '~/components/themebar'
 import Header from '~/components/header'
 
 const AuthLayout = () => {
   const isAuth = useIsAuthed()
   const location = useLocation()
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
 
   if (!isAuth) {
     const isLogout = location.state?.reason === 'logout'
@@ -22,20 +25,24 @@ const AuthLayout = () => {
   }
 
   return (
-    <div className="max-w-screen min-h-screen max-h-screen flex flex-row font-inter">
-      <Sidebar />
+    <div className="h-dvh w-full overflow-hidden flex flex-row font-inter bg-theme-main text-theme-text transition-colors duration-300">
+      <Sidebar
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
+      />
+      <Themebar top="top-12 lg:top-18" />
 
-      <div className="w-full flex flex-col no-scrollbar bg-gray-300 z-10">
-        <Header />
+      <div className="flex-1 min-w-0 h-full flex flex-col bg-theme-main transition-colors duration-300 z-10">
+        <Header onOpenSidebar={() => setMobileSidebarOpen(true)} />
 
-        <div className="w-full h-full p-2 md:p-5 pl-5 md:pl-16">
+        <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 py-3 md:px-5 md:py-4 lg:px-7 lg:py-5">
           <div
             key={location.pathname}
-            className="w-full h-full animate-page-in motion-reduce:animate-none"
+            className="w-full min-h-full animate-page-in motion-reduce:animate-none"
           >
             <Outlet />
           </div>
-        </div>
+        </main>
       </div>
     </div>
   )

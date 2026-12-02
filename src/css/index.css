@@ -1,0 +1,153 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+@import 'tailwindcss';
+
+@import "./themes/rose.css";
+@import "./themes/emerald.css";
+@import "./themes/ember.css";
+@import "./themes/violet.css";
+@import "./themes/cyan.css";
+@import "./themes/indigo.css";
+@import "./themes/amber.css";
+@import "./themes/slate.css";
+
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+
+:root {
+  --status-danger: #dc2626;
+  --status-danger-bg: #fee2e2;
+  --status-success: #16a34a;
+  --status-success-bg: #dcfce7;
+  --status-warning: #d97706;
+  --status-warning-bg: #fef3c7;
+  --status-info: #2563eb;
+  --status-info-bg: #dbeafe;
+}
+
+[data-mode="dark"] {
+  --status-danger: #f87171;
+  --status-danger-bg: rgba(248, 113, 113, 0.16);
+  --status-success: #4ade80;
+  --status-success-bg: rgba(74, 222, 128, 0.16);
+  --status-warning: #fbbf24;
+  --status-warning-bg: rgba(251, 191, 36, 0.16);
+  --status-info: #60a5fa;
+  --status-info-bg: rgba(96, 165, 250, 0.16);
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@theme inline {
+  /* Theme Backgrounds: bg-theme-main, bg-theme-surface, bg-theme-secondary, bg-theme-hover, bg-theme-rail, bg-theme-main-invert */
+  --color-theme-main: var(--bg-main);
+  --color-theme-surface: var(--bg-surface);
+  --color-theme-secondary: var(--bg-secondary);
+  --color-theme-hover: var(--bg-hover);
+  --color-theme-rail: var(--bg-rail);
+  --color-theme-main-invert: var(--bg-main-invert);
+
+  /* Theme Text: text-theme-text, text-theme-text-secondary, text-theme-text-muted, text-theme-text-invert */
+  --color-theme-text: var(--text-main);
+  --color-theme-text-secondary: var(--text-secondary);
+  --color-theme-text-muted: var(--text-muted);
+  --color-theme-text-invert: var(--text-main-invert);
+  --color-theme-rail-text: var(--text-rail);
+  --color-theme-rail-active: var(--text-rail-active);
+  --color-theme-on-accent: var(--text-on-accent);
+
+  /* Theme Accent & Border */
+  --color-theme-accent: var(--accent-main);
+  --color-theme-accent-hover: var(--accent-hover);
+  --color-theme-accent-soft: var(--accent-soft);
+  --color-theme-border: var(--border-main);
+  --color-theme-border-subtle: var(--border-subtle);
+
+  /* Shared Semantic Aliases */
+  --color-surface: var(--bg-surface);
+  --color-surface-2: var(--bg-secondary);
+  --color-surface-3: var(--bg-hover);
+  --color-surface-card: var(--bg-surface);
+  --color-surface-hover: var(--bg-hover);
+  --color-surface-invert: var(--bg-main-invert);
+
+  --color-content: var(--text-main);
+  --color-content-2: var(--text-secondary);
+  --color-content-muted: var(--text-muted);
+  --color-content-invert: var(--text-main-invert);
+  --color-content-inverse: var(--text-on-accent);
+
+  --color-accent: var(--accent-main);
+  --color-accent-soft: var(--accent-soft);
+  --color-line: var(--border-main);
+  --color-ring: var(--accent-main);
+  --color-main: var(--accent-main);
+
+  /* Status Colors */
+  --color-danger: var(--status-danger);
+  --color-danger-bg: var(--status-danger-bg);
+  --color-success: var(--status-success);
+  --color-success-bg: var(--status-success-bg);
+  --color-warning: var(--status-warning);
+  --color-warning-bg: var(--status-warning-bg);
+  --color-info: var(--status-info);
+  --color-info-bg: var(--status-info-bg);
+}
+
+@theme {
+  --font-inter: "Inter", sans-serif;
+
+  --ease-swing: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-page-in: page-in 0.2s ease-out;
+  --animate-backdrop-in: backdrop-in 200ms ease-out both;
+  --animate-modal-in: modal-in 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes page-in {
+    from {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.95);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    transition: background-color 300ms ease, color 300ms ease;
+  }
+}

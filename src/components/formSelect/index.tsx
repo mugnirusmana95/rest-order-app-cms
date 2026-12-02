@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from 'react'
 import { Controller, useFormContext, type UseFormReturn } from 'react-hook-form'
 import { IoChevronDown, IoCloseOutline } from 'react-icons/io5'
@@ -9,6 +10,7 @@ type FormSelectProps<T, V = unknown> = {
   optionPosition?: 'top' | 'bottom'
   name?: string
   label?: string
+  required?: boolean
   error?: string
   placeholder?: string
   value?: V | null
@@ -32,6 +34,7 @@ const BaseSelect = <T, V = unknown>({
   options = [],
   optionPosition = 'bottom',
   label,
+  required,
   error,
   placeholder = 'Select Item',
   value,
@@ -88,6 +91,7 @@ const BaseSelect = <T, V = unknown>({
   }
 
   const closeRef = useRef(close)
+
   useEffect(() => {
     onSearchRef.current = onSearch
     closeRef.current = close
@@ -95,9 +99,13 @@ const BaseSelect = <T, V = unknown>({
 
   useEffect(() => {
     if (!open) return
+
     const onMouseDown = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) closeRef.current()
+      if (!rootRef.current?.contains(e.target as Node)) {
+        closeRef.current()
+      }
     }
+
     document.addEventListener('mousedown', onMouseDown)
     return () => document.removeEventListener('mousedown', onMouseDown)
   }, [open])
@@ -131,7 +139,11 @@ const BaseSelect = <T, V = unknown>({
 
   return (
     <div ref={rootRef} className="flex w-full flex-col gap-1">
-      {label && <span className="text-sm font-medium">{label}</span>}
+      {label && (
+        <span className="text-sm font-medium text-theme-text transition-colors duration-300">
+          {label} {required && <span className="text-danger">*</span>}
+        </span>
+      )}
 
       <div className="relative">
         <div
@@ -139,19 +151,25 @@ const BaseSelect = <T, V = unknown>({
           aria-expanded={open}
           aria-invalid={!!error}
           tabIndex={disabled ? -1 : 0}
-          className={`flex h-9 w-full flex-row items-stretch overflow-hidden rounded border ${error ? 'border-red-500' : 'border-gray-400'
-            } ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+          className={`flex h-9 w-full flex-row items-stretch overflow-hidden rounded border bg-theme-surface transition-colors duration-300 ${error
+            ? 'border-danger'
+            : 'border-theme-border hover:border-theme-accent'
+            } ${disabled
+              ? 'cursor-not-allowed bg-theme-hover opacity-60'
+              : 'cursor-pointer'
+            }`}
           onClick={toggle}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault()
               toggle()
             }
+
             if (e.key === 'Escape') close()
           }}
         >
           <span className="flex min-w-0 flex-1 items-center pl-2">
-            <span className={`truncate ${selected ? 'text-black' : 'text-gray-400'}`}>
+            <span className={`truncate transition-colors duration-300 ${selected ? 'text-theme-text' : 'text-theme-text-muted'}`}>
               {selected ? setLabel(selected) : placeholder}
             </span>
           </span>
@@ -160,21 +178,22 @@ const BaseSelect = <T, V = unknown>({
             <span
               role="button"
               aria-label="Clear"
-              className="flex w-7 shrink-0 items-center justify-center"
+              className="flex w-7 shrink-0 items-center justify-center text-theme-text-secondary hover:text-danger transition-colors duration-300"
               onClick={handleClear}
             >
               <IoCloseOutline />
             </span>
           )}
 
-          <span className="flex w-7 shrink-0 items-center justify-center">
-            <IoChevronDown className={open ? 'rotate-180' : ''} />
+          <span className="flex w-7 shrink-0 items-center justify-center text-theme-text-secondary transition-colors duration-300">
+            <IoChevronDown className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
           </span>
         </div>
 
         {open && (
           <div
-            className={`absolute ${optionPosition === 'top' ? 'bottom-full mb-1' : 'top-full'} left-0 z-10 mt-1 flex max-h-56 w-full flex-col gap-2 rounded border border-gray-400 bg-white p-2 shadow`}
+            className={`absolute ${optionPosition === 'top' ? 'bottom-full mb-1' : 'top-full'
+              } left-0 z-10 mt-1 flex max-h-56 w-full flex-col gap-2 rounded border border-theme-border bg-theme-surface p-2 shadow-xl transition-colors duration-300`}
             onKeyDown={(e) => {
               if (e.key === 'Escape') close()
             }}
@@ -207,10 +226,12 @@ const BaseSelect = <T, V = unknown>({
                       role="option"
                       aria-selected={isSelected}
                       aria-disabled={isDisabled}
-                      className={`rounded border p-2 duration-300 ${isDisabled
-                        ? 'bg-gray-200 text-gray-400 select-none'
-                        : 'cursor-pointer hover:border-blue-500 hover:bg-gray-200'
-                        } ${isSelected ? 'border-blue-500 bg-blue-50' : 'border-gray-200'}`}
+                      className={`rounded border p-2 transition-colors duration-300 ${isDisabled
+                        ? 'cursor-not-allowed select-none border-theme-border-subtle bg-theme-hover text-theme-text-muted opacity-60'
+                        : isSelected
+                          ? 'cursor-pointer border-theme-accent bg-theme-accent-soft font-medium text-theme-accent'
+                          : 'cursor-pointer bg-theme-surface border-theme-border-subtle text-theme-text hover:border-theme-accent hover:bg-theme-hover'
+                        }`}
                       onClick={() => {
                         if (!isDisabled) handleSelect(item)
                       }}
@@ -220,7 +241,7 @@ const BaseSelect = <T, V = unknown>({
                   )
                 })
               ) : (
-                <span className="flex w-full items-center justify-center py-2 text-xs italic">
+                <span className="flex w-full items-center justify-center py-2 text-xs italic text-theme-text-muted transition-colors duration-300">
                   {loading ? 'Loading...' : 'No Option Available'}
                 </span>
               )}
@@ -229,12 +250,16 @@ const BaseSelect = <T, V = unknown>({
         )}
       </div>
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   )
 }
 
-function FormSelect<T, V = unknown>({ name, error, ...props }: FormSelectProps<T, V>) {
+function FormSelect<T, V = unknown>({
+  name,
+  error,
+  ...props
+}: FormSelectProps<T, V>) {
   const form = useFormContext() as UseFormReturn | null
 
   if (!form || !name) {

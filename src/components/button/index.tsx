@@ -1,36 +1,42 @@
 import type { ComponentProps } from 'react'
-import { AiOutlineLoading3Quarters } from "react-icons/ai"
+import { AiOutlineLoading3Quarters } from 'react-icons/ai'
 
-type TButtonType = "danger" | "info" | "success" | "reset" | null
+type TButtonType = 'primary' | 'danger' | 'info' | 'success' | 'reset' | null
 
 type ButtonProps = Omit<ComponentProps<'button'>, 'name'> & {
-  isLoading?: Boolean
+  isLoading?: boolean
   buttonType?: TButtonType
   isWidthFull?: boolean
   label?: string
 }
 
-const Button = ({ label, isWidthFull = false, buttonType = "success", disabled, isLoading, ...props }: ButtonProps) => {
-  const isDisabled = Boolean(disabled || isLoading)
+const variantClasses: Record<Exclude<TButtonType, null>, string> = {
+  primary: 'border-theme-accent bg-theme-accent text-theme-on-accent hover:bg-theme-accent-hover hover:border-theme-accent-hover',
+  danger: 'border-danger bg-danger text-white hover:opacity-90',
+  info: 'border-info bg-info text-white hover:opacity-90',
+  success: 'border-success bg-success text-white hover:opacity-90',
+  reset: 'border-theme-border bg-theme-secondary text-theme-text hover:bg-theme-hover',
+}
 
-  const getClassName = (buttonType: TButtonType, isWidthFull?: boolean) => {
-    switch (buttonType) {
-      case "danger":
-        return `${isWidthFull ? 'w-full' : 'w-fit'} duration-300 gap-1 border outline-none border-red-500 bg-red-500 p-2 rounded cursor-pointer text-white min-w-16 flex items-center justify-center hover:shadow-[0_8px_20px_rgba(0,0,0,0.4)] hover:border-red-500/70 disabled:bg-gray-200 disabled:border-gray-200 disabled:text-gray-400 disabled:cursor-default disabled:shadow-none`
-      case "info":
-        return `${isWidthFull ? 'w-full' : 'w-fit'} duration-300 gap-1 border outline-none border-info-500 bg-info-500 p-2 rounded cursor-pointer text-white min-w-16 flex items-center justify-center hover:shadow-[0_8px_20px_rgba(0,0,0,0.4)] hover:border-info-500/70 disabled:bg-gray-200 disabled:border-gray-200 disabled:text-gray-400 disabled:cursor-default disabled:shadow-none`
-      case "success":
-        return `${isWidthFull ? 'w-full' : 'w-fit'} duration-300 gap-1 border outline-none border-green-500 bg-green-500 p-2 rounded cursor-pointer text-white min-w-16 flex items-center justify-center hover:shadow-[0_8px_20px_rgba(0,0,0,0.4)] hover:border-green-500/70 disabled:bg-gray-200 disabled:border-gray-200 disabled:text-gray-400 disabled:cursor-default disabled:shadow-none`
-      case "reset":
-        return `${isWidthFull ? 'w-full' : 'w-fit'} duration-300 gap-1 border outline-none border-gray-500 bg-gray-500 p-2 rounded cursor-pointer text-white min-w-16 flex items-center justify-center hover:shadow-[0_8px_20px_rgba(0,0,0,0.4)] hover:border-gray-500/70 disabled:bg-gray-200 disabled:border-gray-200 disabled:text-gray-400 disabled:cursor-default disabled:shadow-none`
-      default:
-        return `${isWidthFull ? 'w-full' : 'w-fit'} duration-300 gap-1 border outline-none border-gray-500 bg-gray-500 p-2 rounded cursor-pointer text-white min-w-16 flex items-center justify-center hover:shadow-[0_8px_20px_rgba(0,0,0,0.4)] hover:border-gray-500/70 disabled:bg-gray-200 disabled:border-gray-200 disabled:text-gray-400 disabled:cursor-default disabled:shadow-none`
-    }
-  }
+const baseClass =
+  'transition-all duration-300 gap-1 border outline-none p-2 rounded cursor-pointer min-w-16 flex items-center justify-center ' +
+  'hover:shadow-md disabled:bg-theme-hover disabled:border-theme-border disabled:text-theme-text-muted disabled:opacity-60 disabled:cursor-default disabled:shadow-none'
+
+const Button = ({
+  label,
+  isWidthFull = false,
+  buttonType = 'success',
+  disabled,
+  isLoading,
+  className,
+  ...props
+}: ButtonProps) => {
+  const isDisabled = Boolean(disabled || isLoading)
+  const variant = variantClasses[buttonType ?? 'reset']
 
   return (
     <button
-      className={`${getClassName(buttonType, isWidthFull)}`}
+      className={`${isWidthFull ? 'w-full' : 'w-fit'} ${baseClass} ${variant} ${className ?? ''}`}
       disabled={isDisabled}
       {...props}
     >

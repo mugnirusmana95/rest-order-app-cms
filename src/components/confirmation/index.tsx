@@ -31,14 +31,14 @@ const Confirmation = ({
       />
 
       <div
-        className="relative z-10 animate-modal-in flex flex-col gap-5 p-5 w-80 md:w-100 bg-white rounded duration-300 items-center justify-center"
+        className="relative z-10 animate-modal-in flex flex-col gap-4 sm:gap-5 p-4 sm:p-6 w-[calc(100vw-2rem)] max-w-md bg-theme-surface text-theme-text border border-theme-border shadow-xl rounded-lg transition-colors duration-300 items-center justify-center"
       >
-        <div><GoAlert size={40} className="text-red-500" /></div>
-        <span className="font-bold">
+        <div><GoAlert size={40} className="text-danger transition-colors duration-300" /></div>
+        <span className="font-bold text-theme-text transition-colors duration-300">
           {title}
         </span>
 
-        <span>
+        <span className="text-center text-theme-text-secondary transition-colors duration-300">
           {message}
         </span>
 

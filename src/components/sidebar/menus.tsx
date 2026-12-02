@@ -1,6 +1,6 @@
+
 import type { IconType } from 'react-icons'
-import { CiViewTable } from "react-icons/ci"
-import { CiBoxes } from "react-icons/ci"
+import { CiViewTable, CiFaceSmile, CiBoxes } from 'react-icons/ci'
 
 export type TChildMenu = {
   id: string
@@ -15,9 +15,8 @@ export type TMenu = TChildMenu & {
   icon?: IconType
 }
 
-export const useListMenu = () => {
-  const listMenus: TMenu[] = []
-  listMenus.push(
+export const useListMenu = (): TMenu[] => {
+  return [
     {
       id: 'dashboard',
       label: 'Dashboard',
@@ -28,7 +27,7 @@ export const useListMenu = () => {
       id: 'profile',
       label: 'Profile',
       path: '/profile',
-      icon: CiViewTable,
+      icon: CiFaceSmile,
     },
     {
       id: 'menu-level',
@@ -65,14 +64,15 @@ export const useListMenu = () => {
                     {
                       id: 'menu-level-1-1-1-1',
                       label: 'Level 4',
-                      path: '/profile',
+                      path: '/test',
                       permission: 'permission.read',
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
+                      badge: 1,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
         },
         {
           id: 'menu-level-2',
@@ -82,8 +82,6 @@ export const useListMenu = () => {
           badge: 2,
         },
       ],
-    }
-  )
-
-  return listMenus
+    },
+  ]
 }

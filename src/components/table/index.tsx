@@ -3,7 +3,23 @@ import { useMemo } from 'react'
 import FormCheckbox from '~/components/formCheckbox'
 import FormSelect from '~/components/formSelect'
 
-import { IoReloadOutline } from "react-icons/io5"
+import { IoTriangle } from 'react-icons/io5'
+import { IoReloadOutline } from 'react-icons/io5'
+
+type TSort = {
+  column: string
+  value: 'asc' | 'desc'
+}
+
+type TSortInput = {
+  column: string
+  value?: 'asc' | 'desc' | null
+}
+
+type TSortIconProps = {
+  value?: 'asc' | 'desc'
+  order?: number
+}
 
 type TCell = {
   label?: string
@@ -15,6 +31,7 @@ type TColumn<T> = {
   id: string
   header: string
   value: string
+  sortable?: boolean
   width?: {
     value: number
     type: 'px' | '%' | 'rem'
@@ -49,6 +66,8 @@ type TTable<T> = {
   actionHeader?: string
   data: T[]
   pagination?: TPagination
+  defaultSort?: TSortInput[]
+  onSortChange?: (sort: TSort[]) => void
   onPageChange?: (page: number) => void
   onLimitChange?: (limit: number) => void
   isLoading?: boolean
@@ -60,26 +79,92 @@ const getValue = (row: any, path: string) =>
   path.split('.').reduce((acc, key) => acc?.[key], row)
 
 const cell =
-  'flex items-center gap-3 px-4 py-2 border-b border-gray-200 last:border-b-0 ' +
-  'lg:table-cell lg:border lg:border-gray-300 lg:last:border-b lg:whitespace-nowrap lg:align-middle'
+  'flex flex-col items-start gap-3 px-4 py-2 border-b border-theme-border last:border-b-0 transition-colors duration-300 ' +
+  'lg:table-cell lg:border lg:border-theme-border lg:last:border-b lg:whitespace-nowrap lg:align-middle'
+
+const cellRow =
+  'flex flex-row items-center gap-3 px-4 py-2 border-b border-theme-border last:border-b-0 transition-colors duration-300 ' +
+  'lg:table-cell lg:border lg:border-theme-border lg:last:border-b lg:whitespace-nowrap lg:align-middle'
+
+const cellRowEnd =
+  'flex flex-row items-end gap-3 px-4 py-2 border-b border-theme-border last:border-b-0 transition-colors duration-300 ' +
+  'lg:table-cell lg:border lg:border-theme-border lg:last:border-b lg:whitespace-nowrap lg:align-middle'
+
+const SortIcon = ({ value, order }: TSortIconProps) => (
+  <span className="flex items-center gap-1.5 shrink-0">
+    <span className="flex flex-col items-center justify-center gap-0.5">
+      <IoTriangle
+        size={8}
+        className={`transition-colors duration-300 ${value === 'asc' ? '' : 'text-theme-text-muted/20'}`}
+      />
+
+      <IoTriangle
+        size={8}
+        className={`rotate-180 transition-colors duration-300 ${value === 'desc' ? '' : 'text-theme-text-muted/20'
+          }`}
+      />
+    </span>
+
+    {order !== undefined && (
+      <span className="text-[10px] font-semibold transition-colors duration-300">
+        {order}
+      </span>
+    )}
+  </span>
+)
+
 
 const Table = <T extends Record<string, any>>({
   withIncrement = false,
   withCheckbox = false,
   withFooter = false,
   checkedData,
+  defaultSort,
   onChecked,
   columns,
   actionColumn,
   actionHeader = 'Action',
   data,
   pagination,
+  onSortChange,
   onPageChange,
   onLimitChange,
   isLoading = false,
   disabled = false,
   loadingText = undefined,
 }: TTable<T>) => {
+  const sort = useMemo(() => {
+    return (defaultSort ?? []).filter(
+      (item) =>
+        (item.value === 'asc' || item.value === 'desc') &&
+        columns.some((col) => col.id === item.column && col.sortable)
+    )
+      .map((item) => ({
+        column: item.column,
+        value: item.value as 'asc' | 'desc',
+      }))
+  }, [defaultSort])
+
+  const handleSort = (column: string) => {
+    const currentSort = sort.find((item) => item.column === column)
+
+    let nextSort: TSort[]
+
+    if (!currentSort) {
+      nextSort = [...sort, { column, value: 'asc' }]
+    } else if (currentSort.value === 'asc') {
+      nextSort = sort.map((item) =>
+        item.column === column
+          ? { ...item, value: 'desc' }
+          : item
+      )
+    } else {
+      nextSort = sort.filter((item) => item.column !== column)
+    }
+
+    onSortChange?.(nextSort)
+  }
+
   const uniqueKey = checkedData?.uniqueKey ?? 'id'
   const checkedSet = new Set(checkedData?.list ?? [])
 
@@ -110,6 +195,7 @@ const Table = <T extends Record<string, any>>({
     if (pagination?.page && pagination?.totalPage) {
       const { totalPage } = pagination
       const pages = []
+
       for (let i = 1; i <= totalPage; i++) {
         pages.push({
           value: Number(i),
@@ -125,40 +211,80 @@ const Table = <T extends Record<string, any>>({
 
   const limitValue = useMemo(() => {
     if (pagination?.limit) {
-      return pagination?.limit
+      return pagination.limit
     }
     return null
   }, [pagination])
 
   const pageValue = useMemo(() => {
     if (pagination?.page) {
-      return pagination?.page
+      return pagination.page
     }
     return null
   }, [pagination])
 
   const renderHeaderData = () =>
-    columns.map((col) => (
-      <div key={col.id} className={cell} style={{ width: getWidth(col) }}>
-        {col.header}
-      </div>
-    ))
+    columns.map((col) => {
+      const sortIndex = sort.findIndex((item) => item.column === col.id)
+      const currentSort = sort[sortIndex]
+
+      return (
+        <div
+          key={col.id}
+          className={cell}
+          style={{ width: getWidth(col) }}
+        >
+          {col.sortable ? (
+            <button
+              type="button"
+              onClick={() => handleSort(col.id)}
+              disabled={disabled}
+              className="w-full flex items-center justify-between gap-2 cursor-pointer select-none"
+            >
+              <span>{col.header}</span>
+
+              <SortIcon
+                value={currentSort?.value}
+                order={currentSort ? sortIndex + 1 : undefined}
+              />
+            </button>
+          ) : (
+            col.header
+          )}
+        </div>
+      )
+    })
 
   const renderHeader = () => {
     return (
       <div className="table-row">
-        {withIncrement && <div className={cell}><div className="w-full h-full flex items-center justify-center">No</div></div>}
-        {withCheckbox && (
+        {withIncrement && (
           <div className={cell}>
-            <div className="w-full flex items-center justify-center">
-              <FormCheckbox disabled={disabled} checked={isAllChecked} onChange={toggleAll} />
+            <div className="w-full h-full flex items-center justify-center">
+              No
             </div>
           </div>
         )}
+
+        {withCheckbox && (
+          <div className={cellRow}>
+            <div className="w-full flex items-center justify-center">
+              <FormCheckbox
+                disabled={disabled}
+                checked={isAllChecked}
+                onChange={toggleAll}
+              />
+            </div>
+          </div>
+        )}
+
         {renderHeaderData()}
+
         {actionColumn && (
-          <div className={cell} style={{ width: '1px' }}>
-            <div className="w-full flex items-center justify-center">{actionHeader}</div>
+          <div className={cellRowEnd}>
+            <div className="w-fit flex items-center justify-center">
+              {actionHeader}
+            </div>
           </div>
         )}
       </div>
@@ -169,33 +295,46 @@ const Table = <T extends Record<string, any>>({
     data.map((row, index) => (
       <div
         key={`table-${index}`}
-        className="flex flex-col overflow-hidden rounded border border-gray-300 hover:bg-gray-50
-                 lg:table-row lg:overflow-visible lg:rounded-none lg:border-0"
+        className="flex flex-col overflow-hidden rounded-lg border border-theme-border bg-theme-surface text-theme-text hover:bg-theme-hover transition-colors duration-300 lg:table-row lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:hover:bg-theme-hover"
       >
         {withIncrement && (
           <Cell label="No" width="1px">
-            <div className="flex justify-center">{getNumber(index)}</div>
-          </Cell>
-        )}
-        {withCheckbox && (
-          <Cell label="Select" width="1px">
             <div className="flex justify-center">
-              <FormCheckbox disabled={disabled} checked={isChecked(row)} onChange={() => toggleRow(row)} />
+              {getNumber(index)}
             </div>
           </Cell>
         )}
+
+        {withCheckbox && (
+          <Cell label="Select" width="1px">
+            <div className="flex justify-center">
+              <FormCheckbox
+                disabled={disabled}
+                checked={isChecked(row)}
+                onChange={() => toggleRow(row)}
+              />
+            </div>
+          </Cell>
+        )}
+
         {columns.map((col) => {
           const value = getValue(row, col.value)
+
           return (
             <Cell key={col.id} label={col.header} width={getWidth(col)}>
-              <div className="text-right lg:text-left">
-                {col.customRender ? col.customRender(value, row, index) : value}
+              <div className="w-full min-w-0 text-left break-all sm:wrap-break-word lg:w-auto lg:break-normal">
+                {col.customRender
+                  ? col.customRender(value, row, index)
+                  : value}
               </div>
             </Cell>
           )
         })}
+
         {actionColumn && (
-          <Cell width="1px">{actionColumn(row, index)}</Cell>
+          <Cell>
+            <div className="w-fit flex flex-row flex-wrap justify-end gap-1">{actionColumn(row, index)}</div>
+          </Cell>
         )}
       </div>
     ))
@@ -203,16 +342,18 @@ const Table = <T extends Record<string, any>>({
   const renderPagination = () => {
     if (pagination) {
       const { from, to } = getRange()
+
       return (
-        <div className="flex flex-col md:flex-row justify-between py-3 text-sm gap-3 md:gap-0">
-          <span className="w-full md:w-fit flex flex-row justify-center md:justify-start">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between py-3 text-xs sm:text-sm text-theme-text-secondary transition-colors duration-300 gap-3">
+          <span className="w-full lg:w-fit flex flex-row justify-center lg:justify-start">
             Showing {from} to {to} of {pagination.totalData} Data
           </span>
 
-          <div className="w-full md:w-fit flex flex-col gap-3 md:gap-1">
-            <div className="w-full flex flex-row gap-1 items-center justify-center md:justify-end">
+          <div className="w-full lg:w-fit flex flex-col sm:flex-row sm:flex-wrap items-center justify-center lg:justify-end gap-2.5 sm:gap-4">
+            <div className="flex flex-row gap-1.5 items-center justify-center">
               <span>Select</span>
-              <div className="min-w-25 w-25">
+
+              <div className="min-w-22 w-22 sm:min-w-25 sm:w-25">
                 <FormSelect
                   options={[
                     { value: 10, label: '10' },
@@ -235,12 +376,14 @@ const Table = <T extends Record<string, any>>({
                   searchable
                 />
               </div>
+
               <span>row data</span>
             </div>
 
-            <div className="w-full flex flex-row gap-1 items-center justify-center md:justify-end">
-              <span>Select Page</span>
-              <div className="min-w-25 w-25">
+            <div className="flex flex-row gap-1.5 items-center justify-center">
+              <span>Page</span>
+
+              <div className="min-w-22 w-22 sm:min-w-25 sm:w-25">
                 <FormSelect
                   options={getPages}
                   optionPosition="top"
@@ -252,7 +395,11 @@ const Table = <T extends Record<string, any>>({
                   searchable
                 />
               </div>
-              <span>of {pagination?.totalPage} {pagination?.totalPage > 1 ? 'pages' : 'page'}</span>
+
+              <span>
+                of {pagination.totalPage}{' '}
+                {pagination.totalPage > 1 ? 'pages' : 'page'}
+              </span>
             </div>
           </div>
         </div>
@@ -264,11 +411,16 @@ const Table = <T extends Record<string, any>>({
 
   const Cell = ({ label, width, children }: TCell) => (
     <div
-      className={`${cell} ${label ? 'justify-between' : 'justify-end'} ${width ? 'lg:w-(--col-w)' : ''
+      className={`${!label || label === 'Select' || label === 'No' ? cellRow : cell} ${label ? 'justify-between' : 'justify-end'} ${width ? 'lg:w-(--col-w)' : ''
         }`}
       style={width ? ({ '--col-w': width } as React.CSSProperties) : undefined}
     >
-      {label && <span className="font-semibold text-gray-500 lg:hidden">{label}</span>}
+      {label && (
+        <span className="shrink-0 font-semibold text-theme-text-muted transition-colors duration-300 lg:hidden">
+          {label}
+        </span>
+      )}
+
       {children}
     </div>
   )
@@ -276,15 +428,19 @@ const Table = <T extends Record<string, any>>({
   return (
     <div className={`w-full max-w-full relative ${disabled ? 'pointer-events-none' : ''}`}>
       <div className="overflow-x-auto no-scrollbar">
-        <div className={`grid grid-cols-1 gap-3 ${gridCols} lg:table lg:w-full lg:border-collapse lg:border lg:border-gray-300`}>
-          <div className="hidden lg:table-header-group bg-gray-100 font-semibold">
+        <div
+          className={`grid grid-cols-1 gap-3 ${gridCols} lg:table lg:w-full lg:border-collapse lg:border lg:border-theme-border transition-colors duration-300`}
+        >
+          <div className="hidden lg:table-header-group bg-theme-main-invert dark:bg-theme-secondary text-theme-text-invert dark:text-theme-text font-semibold transition-colors duration-300">
             {renderHeader()}
           </div>
 
-          <div className="contents lg:table-row-group">{renderRows()}</div>
+          <div className="contents lg:table-row-group">
+            {renderRows()}
+          </div>
 
           {withFooter && (
-            <div className="hidden lg:table-footer-group bg-gray-100 font-semibold">
+            <div className="hidden lg:table-header-group bg-theme-main-invert dark:bg-theme-secondary text-theme-text-invert dark:text-theme-text font-semibold transition-colors duration-300">
               {renderHeader()}
             </div>
           )}
@@ -292,13 +448,15 @@ const Table = <T extends Record<string, any>>({
       </div>
 
       {data.length === 0 && (
-        <div className="py-6 text-center text-gray-500">No data available</div>
+        <div className="py-6 text-center text-theme-text-muted transition-colors duration-300">
+          No data available
+        </div>
       )}
 
       {renderPagination()}
 
       {isLoading && (
-        <div className="w-full h-full absolute top-0 left-0 rounded backdrop-blur flex flex-row gap-1 items-center justify-center">
+        <div className="w-full h-full absolute top-0 left-0 rounded-lg backdrop-blur-sm bg-theme-surface/50 flex flex-row gap-2 items-center justify-center text-theme-text transition-colors duration-300">
           <IoReloadOutline className="animate-spin" />
           <span>{loadingText ?? 'Loading...'}</span>
         </div>
