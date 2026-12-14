@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, ReactNode, Ref } from 'react'
 import { Controller, useFormContext, type UseFormReturn } from 'react-hook-form'
 
 type TToggleTheme =
@@ -26,6 +26,7 @@ type FormToggleProps = Omit<
   iconOn?: ReactNode
   iconOff?: ReactNode
   onChange?: (checked: boolean) => void
+  inputRef?: Ref<HTMLInputElement>
 }
 
 const themeClasses: Record<
@@ -100,6 +101,7 @@ const BaseToggle = ({
   iconOff,
   onChange,
   className,
+  inputRef,
   ...props
 }: FormToggleProps) => {
   const id = props.id ?? name
@@ -162,13 +164,13 @@ const BaseToggle = ({
           <input
             {...props}
             id={id}
+            ref={inputRef}
             name={name}
             type="checkbox"
             role="switch"
             aria-checked={checked}
             checked={checked}
             disabled={disabled}
-            required={required}
             onChange={(e) => onChange?.(e.target.checked)}
             className={`absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default ${className ?? ''}`}
           />
@@ -196,6 +198,7 @@ const FormToggle = ({ name, error, ...props }: FormToggleProps) => {
       render={({ field, fieldState }) => (
         <BaseToggle
           {...props}
+          inputRef={field?.ref}
           name={name}
           checked={!!field.value}
           onChange={field.onChange}

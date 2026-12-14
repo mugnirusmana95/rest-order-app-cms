@@ -1,0 +1,10 @@
+{
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Subtitle Dashboard"
+  },
+  "profile": {
+    "title": "Profile",
+    "subtitle": "Subtitle Profile"
+  }
+}

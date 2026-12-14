@@ -15,18 +15,14 @@ const read = <V extends string>(key: string, allowed: V[], fallback: V): V => {
   try {
     const saved = localStorage.getItem(key) as V | null
     if (saved && allowed.includes(saved)) return saved
-  } catch {
-    // localStorage tidak tersedia, pakai default
-  }
+  } catch { }
   return fallback
 }
 
 const write = (key: string, value: string) => {
   try {
     localStorage.setItem(key, value)
-  } catch {
-    // localStorage tidak tersedia
-  }
+  } catch { }
 }
 
 const initialMode = read('mode', MODES, DEFAULT_MODE)

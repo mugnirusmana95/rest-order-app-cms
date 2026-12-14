@@ -1,0 +1,25 @@
+{
+  "table": {
+    "info": "Menampilkan {{from}} sampai {{to}} dari {{total}} Data",
+    "showing": "Menampilkan",
+    "to": "sampai",
+    "select": "Pilih Batas",
+    "data": "Data",
+    "rowData": "baris data",
+    "of": "dari",
+    "page": "Pilih Halaman",
+    "pages": "halaman",
+    "prevPage": "Halaman Sebelumnya",
+    "nextPage": "Halaman Selanjutnya"
+  },
+  "themebar": {
+    "appearance": "Penampilan",
+    "dark": "Gelap",
+    "light": "Terang",
+    "modeMode": "Mode {{mode}}",
+    "darkMode": "Mode Gelap",
+    "colorPalette": "Palet Warna",
+    "modeActive": "mode {{mode}} Aktif",
+    "languages": "Bahasa"
+  }
+}

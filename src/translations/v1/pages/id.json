@@ -1,0 +1,10 @@
+{
+  "dashboard": {
+    "title": "Dasbor",
+    "subtitle": "Dasbor Subtitel"
+  },
+  "profile": {
+    "title": "Profil",
+    "subtitle": "Profil Subtitel"
+  }
+}

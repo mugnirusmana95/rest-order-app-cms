@@ -9,8 +9,11 @@ import {
 } from 'react-icons/io5'
 
 import FormToggle from '~/components/formToggle'
+import FormSelect from '~/components/formSelect'
 import { useClickOutside } from '~/hooks/useClickOutside'
+import { useTranslation } from '~/hooks/useTranslation'
 import { THEMES, useThemeStore } from '~/stores/theme'
+import { LOCALES, useLocaleStore, type TLocale } from '~/stores/locale'
 
 export type TThemebarProps = {
   top?: string
@@ -24,6 +27,9 @@ const Themebar = ({
 }: TThemebarProps) => {
   const [showBar, setShowBar] = useState(false)
   const { mode, theme, setMode, setTheme } = useThemeStore()
+  const { locale, setLocale } = useLocaleStore()
+  const { t } = useTranslation()
+  const scope = { type: 'components', target: 'themebar' } as const
 
   const barRef = useClickOutside<HTMLDivElement>(() => setShowBar(false), {
     enabled: showBar,
@@ -65,10 +71,10 @@ const Themebar = ({
 
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-bold text-theme-text transition-colors duration-300">
-                Appearance
+                {t('appearance', { type: 'components', target: 'themebar' })}
               </span>
               <span className="truncate text-[11px] capitalize text-theme-text-muted transition-colors duration-300">
-                {theme} · {mode} mode
+                {theme} · {t('modeMode', { ...scope, params: { mode: t(mode, scope) } })}
               </span>
             </div>
           </div>
@@ -96,10 +102,10 @@ const Themebar = ({
 
               <div className="flex min-w-0 flex-col">
                 <span className="truncate text-sm font-medium text-theme-text transition-colors duration-300">
-                  Dark Mode
+                  {t('darkMode', { type: 'components', target: 'themebar' })}
                 </span>
                 <span className="truncate text-[11px] capitalize text-theme-text-muted transition-colors duration-300">
-                  {mode} active
+                  {t('modeActive', { ...scope, params: { mode: t(mode, scope) } })}
                 </span>
               </div>
             </div>
@@ -118,7 +124,26 @@ const Themebar = ({
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-theme-text-muted transition-colors duration-300">
-              Color Palette
+              {t('languages', { type: 'components', target: 'themebar' })}
+            </span>
+            <span className="rounded-full bg-theme-accent-soft px-2 py-0.5 text-[11px] font-medium text-theme-accent transition-colors duration-300 uppercase">
+              {locale}
+            </span>
+          </div>
+
+          <div className="w-full">
+            <FormSelect
+              value={locale}
+              onChange={(item) => setLocale(item as TLocale)}
+              options={LOCALES.map((l) => ({ value: l, label: l.toUpperCase() }))}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-theme-text-muted transition-colors duration-300">
+              {t("colorPalette", { type: "components", target: "themebar" })}
             </span>
             <span className="rounded-full bg-theme-accent-soft px-2 py-0.5 text-[11px] font-medium capitalize text-theme-accent transition-colors duration-300">
               {theme}
@@ -135,7 +160,7 @@ const Themebar = ({
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setTheme(item)}
-                  className={`flex cursor-pointer flex-col gap-2 rounded-lg border p-2 sm:p-2.5 text-left transition-all duration-300 ${isActive
+                  className={`flex cursor-pointer flex-col-reverse gap-2 rounded-lg border p-2 sm:p-2.5 text-left transition-all duration-300 ${isActive
                     ? 'border-theme-accent bg-theme-accent-soft/60 text-theme-accent ring-1 ring-theme-accent/30'
                     : 'border-theme-border bg-theme-main/50 text-theme-text hover:border-theme-accent/50 hover:bg-theme-hover'
                     }`}
@@ -165,6 +190,7 @@ const Themebar = ({
             })}
           </div>
         </div>
+
       </div>
     </div>
   )

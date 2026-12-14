@@ -1,16 +1,17 @@
 import type { ComponentProps } from 'react'
 import { AiOutlineLoading3Quarters } from 'react-icons/ai'
 
-type TButtonType = 'primary' | 'danger' | 'info' | 'success' | 'reset' | null
+type TButtonType = 'primary' | 'danger' | 'info' | 'success' | 'reset' | 'theme' | null
 
 type ButtonProps = Omit<ComponentProps<'button'>, 'name'> & {
   isLoading?: boolean
-  buttonType?: TButtonType
+  variant?: TButtonType
   isWidthFull?: boolean
   label?: string
 }
 
 const variantClasses: Record<Exclude<TButtonType, null>, string> = {
+  theme: 'border-theme-accent bg-theme-accent text-theme-on-accent hover:bg-theme-accent-hover hover:border-theme-accent-hover',
   primary: 'border-theme-accent bg-theme-accent text-theme-on-accent hover:bg-theme-accent-hover hover:border-theme-accent-hover',
   danger: 'border-danger bg-danger text-white hover:opacity-90',
   info: 'border-info bg-info text-white hover:opacity-90',
@@ -25,18 +26,18 @@ const baseClass =
 const Button = ({
   label,
   isWidthFull = false,
-  buttonType = 'success',
+  variant = 'theme',
   disabled,
   isLoading,
   className,
   ...props
 }: ButtonProps) => {
   const isDisabled = Boolean(disabled || isLoading)
-  const variant = variantClasses[buttonType ?? 'reset']
+  const variantClass = variantClasses[variant ?? 'reset']
 
   return (
     <button
-      className={`${isWidthFull ? 'w-full' : 'w-fit'} ${baseClass} ${variant} ${className ?? ''}`}
+      className={`${isWidthFull ? 'w-full' : 'w-fit'} ${baseClass} ${variantClass} ${className ?? ''}`}
       disabled={isDisabled}
       {...props}
     >

@@ -1,5 +1,5 @@
 
-import type { ComponentProps } from 'react'
+import { type Ref, type ComponentProps } from 'react'
 import { Controller, useFormContext, type UseFormReturn } from 'react-hook-form'
 import { HiOutlineCheck } from 'react-icons/hi'
 
@@ -22,6 +22,7 @@ type FormCheckboxProps = Omit<
   checked?: boolean
   theme?: TCheckboxTheme
   onChange?: (checked: boolean) => void
+  inputRef?: Ref<HTMLInputElement>
 }
 
 const themeClasses: Record<TCheckboxTheme, { checked: string; hover: string; checkIcon: string }> = {
@@ -68,6 +69,7 @@ const BaseCheckbox = ({
   onChange,
   circle,
   className,
+  inputRef,
   ...props
 }: FormCheckboxProps) => {
   const id = props.id ?? name
@@ -87,8 +89,8 @@ const BaseCheckbox = ({
           }`}
       >
         <div
-          className={`relative flex h-5 w-5 shrink-0 items-center justify-center ${circle ? 'rounded-full' : 'rounded'} border transition-colors duration-300 ${checkboxClass
-            } ${error && !disabled ? 'border-danger!' : ''}`}
+          className={`relative flex h-5 w-5 shrink-0 items-center justify-center ${circle ? 'rounded-full' : 'rounded'} border transition-colors duration-300 focus-within:ring-2 focus-within:ring-theme-accent/40 ${checkboxClass
+            } ${error && !disabled ? 'border-danger! focus-within:ring-danger/40' : ''}`}
         >
           <HiOutlineCheck
             className={`transition-all duration-300 ${disabled
@@ -100,11 +102,11 @@ const BaseCheckbox = ({
           <input
             {...props}
             id={id}
+            ref={inputRef}
             name={name}
             type="checkbox"
             checked={checked}
             disabled={disabled}
-            required={required}
             onChange={(e) => onChange?.(e.target.checked)}
             className={`absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default ${className ?? ''
               }`}
@@ -145,6 +147,7 @@ const FormCheckbox = ({ name, error, ...props }: FormCheckboxProps) => {
       render={({ field, fieldState }) => (
         <BaseCheckbox
           {...props}
+          inputRef={field.ref}
           name={name}
           checked={!!field.value}
           onChange={field.onChange}

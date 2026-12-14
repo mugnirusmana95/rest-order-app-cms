@@ -47,7 +47,7 @@ const Confirmation = ({
             label="Ya"
             isLoading={isLoading}
             disabled={isLoading}
-            buttonType="danger"
+            variant="danger"
             onClick={onConfirm}
           />
 
@@ -55,7 +55,7 @@ const Confirmation = ({
             label="Tidak"
             isLoading={isLoading}
             disabled={isLoading}
-            buttonType="reset"
+            variant="reset"
             onClick={onClose}
           />
         </div>

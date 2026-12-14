@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { Controller, useFormContext, type UseFormReturn } from 'react-hook-form'
 import { IoChevronDown, IoCloseOutline } from 'react-icons/io5'
 
@@ -24,6 +24,7 @@ type FormSelectProps<T, V = unknown> = {
   clearable?: boolean
   searchable?: boolean
   disabled?: boolean
+  inputRef?: Ref<HTMLDivElement>
 }
 
 const defaultLabel = (item: any) => String(item?.label ?? '')
@@ -48,6 +49,7 @@ const BaseSelect = <T, V = unknown>({
   clearable = false,
   searchable = false,
   disabled = false,
+  inputRef,
 }: Omit<FormSelectProps<T, V>, 'name'>) => {
   const [inner, setInner] = useState<V | null>(null)
   const [selectedItem, setSelectedItem] = useState<T | null>(null)
@@ -55,6 +57,8 @@ const BaseSelect = <T, V = unknown>({
   const [searchValue, setSearchValue] = useState('')
 
   const rootRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const selectedRef = useRef<HTMLDivElement>(null)
   const onSearchRef = useRef(onSearch)
   const lastSearchRef = useRef('')
 
@@ -110,6 +114,16 @@ const BaseSelect = <T, V = unknown>({
     return () => document.removeEventListener('mousedown', onMouseDown)
   }, [open])
 
+  useLayoutEffect(() => {
+    if (!open) return
+
+    const list = listRef.current
+    const item = selectedRef.current
+    if (!list || !item) return
+
+    list.scrollTop = item.offsetTop - (list.clientHeight - item.clientHeight) / 2
+  }, [open])
+
   useEffect(() => {
     if (!open || !onSearchRef.current) return
     if (searchValue === lastSearchRef.current) return
@@ -147,13 +161,14 @@ const BaseSelect = <T, V = unknown>({
 
       <div className="relative">
         <div
+          ref={inputRef}
           role="combobox"
           aria-expanded={open}
           aria-invalid={!!error}
           tabIndex={disabled ? -1 : 0}
-          className={`flex h-9 w-full flex-row items-stretch overflow-hidden rounded border bg-theme-surface transition-colors duration-300 ${error
+          className={`flex h-9 w-full flex-row items-stretch overflow-hidden rounded border bg-theme-surface outline-none transition-colors duration-300 ${error
             ? 'border-danger'
-            : 'border-theme-border hover:border-theme-accent'
+            : 'border-theme-border hover:border-theme-accent focus:border-theme-accent'
             } ${disabled
               ? 'cursor-not-allowed bg-theme-hover opacity-60'
               : 'cursor-pointer'
@@ -211,9 +226,9 @@ const BaseSelect = <T, V = unknown>({
             )}
 
             <div
+              ref={listRef}
               role="listbox"
-              className={`no-scrollbar flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto ${loading ? 'opacity-60' : ''
-                }`}
+              className={`no-scrollbar relative flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto ${loading ? 'opacity-60' : ''}`}
             >
               {filtered.length > 0 ? (
                 filtered.map((item, i) => {
@@ -223,9 +238,9 @@ const BaseSelect = <T, V = unknown>({
                   return (
                     <div
                       key={`${String(setValue(item))}-${i}`}
+                      ref={isSelected ? selectedRef : undefined}
                       role="option"
                       aria-selected={isSelected}
-                      aria-disabled={isDisabled}
                       className={`rounded border p-2 transition-colors duration-300 ${isDisabled
                         ? 'cursor-not-allowed select-none border-theme-border-subtle bg-theme-hover text-theme-text-muted opacity-60'
                         : isSelected
@@ -273,6 +288,7 @@ function FormSelect<T, V = unknown>({
       render={({ field, fieldState }) => (
         <BaseSelect<T, V>
           {...props}
+          inputRef={field.ref}
           value={(field.value ?? null) as V | null}
           onChange={(v) => field.onChange(v)}
           error={fieldState.error?.message ?? error}

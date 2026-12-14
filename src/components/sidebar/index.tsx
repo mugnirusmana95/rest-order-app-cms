@@ -46,6 +46,10 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
     )
   }
 
+  const formatBadge = (count: number) => (count > 99 ? '99+' : String(count))
+
+  const selectedBadge = selectedMenu ? getTotalBadge(selectedMenu) : 0
+
   const isActiveMenu = (menu: TMenu) => {
     const checkPath = (items: TMenu['children']): boolean => {
       if (!items) return false
@@ -134,7 +138,7 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
 
             <div className="w-fit flex flex-row items-center absolute gap-0.5 -top-0.5 right-0">
               {hasBadge && (
-                <span className="w-1.5 h-1.5 rounded-full bg-danger ring-1 ring-theme-rail transition-colors duration-300" />
+                <span className="w-1.5 h-1.5 rounded-full bg-danger ring-1 ring-theme-rail transition-colors duration-300 animate-pulse" />
               )}
               {hasChildren && (
                 <span className="pointer-events-none flex h-1.5 w-1.5 items-center justify-center rounded-full bg-theme-rail text-theme-rail-active ring-1 ring-theme-border-subtle">
@@ -162,6 +166,12 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
             {selectedMenu.label}
           </span>
 
+          {selectedBadge > 0 && (
+            <span className="rounded-full bg-theme-accent text-theme-on-accent transition-colors duration-300 px-2 py-0.5 text-[11px] leading-none font-medium">
+              {formatBadge(selectedBadge)}
+            </span>
+          )}
+
           {isMobileDrawer && (
             <button
               type="button"
@@ -174,7 +184,6 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
           )}
         </div>
 
-        {/* Daftar Submenu Hanya Muncul Jika Punya Children */}
         {Boolean(selectedMenu.children?.length) ? (
           <div className="w-full flex-1 overflow-y-auto overflow-x-hidden pt-4 pr-1 no-scrollbar">
             <SubMenu
@@ -186,21 +195,9 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
             />
           </div>
         ) : (
-          isMobileDrawer &&
-          selectedMenu.path && (
-            <div className="pt-4">
-              <button
-                type="button"
-                onClick={() => {
-                  navigate(selectedMenu.path!)
-                  onCloseMobile?.()
-                }}
-                className="w-full rounded-md bg-theme-accent-soft px-3 py-2 text-left text-sm font-semibold text-theme-accent transition-colors duration-300"
-              >
-                Open {selectedMenu.label}
-              </button>
-            </div>
-          )
+          <div className="pt-4 flex items-center justify-center text-center text-xs italic text-content-muted">
+            No Item Available
+          </div>
         )}
       </>
     )

@@ -1,0 +1,25 @@
+{
+  "table": {
+    "info": "Showing {{from}} to {{to}} of {{total}} Data",
+    "showing": "Showing",
+    "to": "to",
+    "select": "Select Limit",
+    "data": "Data",
+    "rowData": "row data",
+    "of": "of",
+    "page": "Select Page",
+    "pages": "pages",
+    "prevPage": "Prev Page",
+    "nextPage": "Next Page"
+  },
+  "themebar": {
+    "appearance": "Appearance",
+    "dark": "Dark",
+    "light": "Light",
+    "modeMode": "{{mode}} Mode",
+    "darkMode": "Dark Mode",
+    "colorPalette": "Color Pallete",
+    "modeActive": "{{mode}} mode Active",
+    "languages": "Languages"
+  }
+}

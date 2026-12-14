@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
 
+import Button from '~/components/button'
 import FormCheckbox from '~/components/formCheckbox'
 import FormSelect from '~/components/formSelect'
+import { useTranslation } from '~/hooks/useTranslation'
 
 import { IoTriangle } from 'react-icons/io5'
 import { IoReloadOutline } from 'react-icons/io5'
@@ -11,7 +13,7 @@ type TSort = {
   value: 'asc' | 'desc'
 }
 
-type TSortInput = {
+export type TSortInput = {
   column: string
   value?: 'asc' | 'desc' | null
 }
@@ -133,6 +135,8 @@ const Table = <T extends Record<string, any>>({
   disabled = false,
   loadingText = undefined,
 }: TTable<T>) => {
+  const { t } = useTranslation()
+
   const sort = useMemo(() => {
     return (defaultSort ?? []).filter(
       (item) =>
@@ -344,14 +348,14 @@ const Table = <T extends Record<string, any>>({
       const { from, to } = getRange()
 
       return (
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between py-3 text-xs sm:text-sm text-theme-text-secondary transition-colors duration-300 gap-3">
+        <div className="flex flex-col lg:flex-row items-start justify-between py-3 text-xs sm:text-sm text-theme-text-secondary transition-colors duration-300 gap-3">
           <span className="w-full lg:w-fit flex flex-row justify-center lg:justify-start">
-            Showing {from} to {to} of {pagination.totalData} Data
+            {t('info', { type: 'components', target: 'table', params: { from, to, total: pagination.totalData } })}
           </span>
 
-          <div className="w-full lg:w-fit flex flex-col sm:flex-row sm:flex-wrap items-center justify-center lg:justify-end gap-2.5 sm:gap-4">
+          <div className="w-full lg:w-fit flex flex-col sm:flex-wrap items-center lg:items-end justify-center lg:justify-end gap-2.5 sm:gap-4">
             <div className="flex flex-row gap-1.5 items-center justify-center">
-              <span>Select</span>
+              <span>{t('select', { type: 'components', target: 'table' })}</span>
 
               <div className="min-w-22 w-22 sm:min-w-25 sm:w-25">
                 <FormSelect
@@ -377,11 +381,11 @@ const Table = <T extends Record<string, any>>({
                 />
               </div>
 
-              <span>row data</span>
+              <span>{t('rowData', { type: 'components', target: 'table' })}</span>
             </div>
 
             <div className="flex flex-row gap-1.5 items-center justify-center">
-              <span>Page</span>
+              <span>{t('page', { type: 'components', target: 'table' })}</span>
 
               <div className="min-w-22 w-22 sm:min-w-25 sm:w-25">
                 <FormSelect
@@ -396,10 +400,22 @@ const Table = <T extends Record<string, any>>({
                 />
               </div>
 
-              <span>
-                of {pagination.totalPage}{' '}
-                {pagination.totalPage > 1 ? 'pages' : 'page'}
-              </span>
+              <span>{t('of', { type: 'components', target: 'table' })} {pagination.totalPage} {t('pages', { type: 'components', target: 'table' })}</span>
+            </div>
+
+            <div className="w-fit flex flex-row gap-5 justify-end items-end">
+              <Button
+                label={t("prevPage", { type: "components", target: "table" })}
+                isLoading={isLoading}
+                disabled={isLoading || pageValue === 1}
+                onClick={() => onPageChange?.(Number(pageValue) - 1)}
+              />
+              <Button
+                label={t("nextPage", { type: "components", target: "table" })}
+                isLoading={isLoading}
+                disabled={isLoading || pageValue === pagination?.totalPage}
+                onClick={() => onPageChange?.(Number(pageValue) + 1)}
+              />
             </div>
           </div>
         </div>

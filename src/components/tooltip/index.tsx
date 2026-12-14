@@ -5,15 +5,16 @@ export type TTooltipProps = {
   label: string;
   wFull?: boolean,
   children: React.ReactNode
+  placement?: 'right' | 'left' | 'top' | 'bottom'
 }
 
-const Tooltip = ({ label, wFull, children }: TTooltipProps) => {
+const Tooltip = ({ label, wFull, children, placement }: TTooltipProps) => {
   const [isOpen, setIsOpen] = useState(false)
 
   const { refs, floatingStyles, context } = useFloating({
     open: isOpen,
     onOpenChange: setIsOpen,
-    placement: 'right',
+    placement: placement ?? 'right',
     whileElementsMounted: autoUpdate,
     middleware: [offset(8), flip(), shift()],
   })
