@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useEffect, useState } from 'react'
 import moment from 'moment'
 import { useForm, FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router'
@@ -35,6 +35,7 @@ const MasterMenuCategoryPage = () => {
   const menuCategoryData = useMenuCategoryStore((s) => s.menuCategory)
   const setMenuCategoryFilter = useMenuCategoryStore((s) => s.setFilter)
 
+  const [openFilter, setOpenFilter] = useState<boolean>(false)
   const [showConfirmDelete, setShowConfirmDelete] = useState<boolean>(false)
   const [selectedData, setSelectedData] = useState<TMenuCategory | null>(null)
 
@@ -144,6 +145,12 @@ const MasterMenuCategoryPage = () => {
     return cols
   }, [menuCategoryData.data])
 
+  useEffect(() => {
+    form.setValue('search', menuCategoryData?.filter?.search)
+    form.setValue('isActive', menuCategoryData?.filter?.isActive)
+    setOpenFilter(true)
+  }, [])
+
   return (
     <div className="flex w-full flex-col gap-5">
       <Breadcrumb
@@ -169,7 +176,7 @@ const MasterMenuCategoryPage = () => {
         </Tooltip>
       </div>
 
-      <Accordion title="Filter Menu Category">
+      <Accordion title="Filter Menu Category" open={openFilter} onOpenChange={setOpenFilter}>
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="w-full flex flex-col gap-3">
             <div className="w-full">
