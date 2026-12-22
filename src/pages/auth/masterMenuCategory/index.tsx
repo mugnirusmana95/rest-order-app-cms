@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import moment from 'moment'
 import { useForm, FormProvider } from 'react-hook-form'
+import { useNavigate } from 'react-router'
 
 import { formatOrderBy, parseOrderBy } from '~/lib/parseOrderBy'
 
@@ -29,6 +30,8 @@ import {
 import { type TFilterMenuCategorySchema } from '~/validators/menuCategory'
 
 const MasterMenuCategoryPage = () => {
+  const navigate = useNavigate()
+
   const menuCategoryData = useMenuCategoryStore((s) => s.menuCategory)
   const setMenuCategoryFilter = useMenuCategoryStore((s) => s.setFilter)
 
@@ -37,8 +40,6 @@ const MasterMenuCategoryPage = () => {
 
   const { isLoading } = useGetListMenuCategory(menuCategoryData?.filter)
   const { mutate: deleteMenuCategory, isPending: isDeleting } = useDeleteMenuCategory()
-
-  const loadingState = useMemo(() => isLoading || isDeleting, [isLoading, isDeleting])
 
   const form = useForm<TFilterMenuCategorySchema>({
     defaultValues: {
@@ -79,6 +80,8 @@ const MasterMenuCategoryPage = () => {
     setSelectedData(null)
     setShowConfirmDelete(false)
   }
+
+  const loadingState = useMemo(() => isLoading || isDeleting, [isLoading, isDeleting])
 
   const defaultSort = useMemo(
     () => menuCategoryData.filter?.orderBy ? parseOrderBy(menuCategoryData.filter?.orderBy) : [],
@@ -139,13 +142,13 @@ const MasterMenuCategoryPage = () => {
     )
 
     return cols
-  }, [])
+  }, [menuCategoryData.data])
 
   return (
     <div className="flex w-full flex-col gap-5">
       <Breadcrumb
         title={'Menu Category'}
-        subtitle={'Management menu category'}
+        subtitle={'Menu category management'}
         data={
           [
             { title: 'Menu Category' }
@@ -155,11 +158,14 @@ const MasterMenuCategoryPage = () => {
 
       <div className="w-full flex flex-row justify-end">
         <Tooltip label="Add New Menu Category">
-          <Button label={(
-            <div className="flex flex-row gap-1">
-              <span>+</span>
-            </div>
-          )} />
+          <Button
+            label={(
+              <div className="flex flex-row gap-1">
+                <span>+</span>
+              </div>
+            )}
+            onClick={() => navigate('/master/menu-cetegory/create')}
+          />
         </Tooltip>
       </div>
 
@@ -195,7 +201,6 @@ const MasterMenuCategoryPage = () => {
         </FormProvider>
       </Accordion>
 
-
       <Card>
         <div className="w-full flex flex-col gap-5">
           <Table<TMenuCategory>
@@ -206,7 +211,7 @@ const MasterMenuCategoryPage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <ActionButton onClick={() => console.log('item ', item)} type="edit" tooltip="Ubah" />
+                  <ActionButton onClick={() => navigate(`/master/menu-cetegory/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   <ActionButton
                     onClick={() => {
                       setSelectedData(item)

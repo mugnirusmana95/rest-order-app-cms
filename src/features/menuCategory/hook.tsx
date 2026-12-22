@@ -22,6 +22,57 @@ export const useGetListMenuCategory = (params: TFilterMenuCategorySchema) => {
   })
 }
 
+export const useDetailMenuCategory = (
+  id: string,
+  options?: { enabled?: boolean },
+) => {
+  return useQuery({
+    queryKey: ['get-detail-menu-category', id],
+    queryFn: async () => {
+      const response = await menuCategoryApi.detail(id)
+      return response?.data
+    },
+    enabled: Boolean(id) && (options?.enabled ?? true),
+    staleTime: 60_000,
+  })
+}
+
+export const useCreateMenuCategory = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationKey: ['create-menu-category'],
+    mutationFn: (body: FormData) => menuCategoryApi.create(body),
+    onSuccess: (response) => {
+      toast.success(response.message)
+
+      queryClient.invalidateQueries({
+        queryKey: ['get-list-menu-category'],
+      })
+    },
+  })
+}
+
+export const useUpdateMenuCategory = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationKey: ['update-menu-category'],
+    mutationFn: (data: { id: string; body: FormData }) =>
+      menuCategoryApi.update(data.id, data.body),
+    onSuccess: (response, variables) => {
+      toast.success(response.message)
+
+      queryClient.invalidateQueries({
+        queryKey: ['get-list-menu-category'],
+      })
+      queryClient.invalidateQueries({
+        queryKey: ['get-detail-menu-category', variables.id],
+      })
+    },
+  })
+}
+
 export const useDeleteMenuCategory = () => {
   const queryClient = useQueryClient()
   const setFilter = useMenuCategoryStore((s) => s.setFilter)
