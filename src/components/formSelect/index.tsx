@@ -1,7 +1,14 @@
-
 import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { Controller, useFormContext, type UseFormReturn } from 'react-hook-form'
 import { IoChevronDown, IoCloseOutline } from 'react-icons/io5'
+import {
+  FloatingPortal,
+  autoUpdate,
+  flip,
+  offset,
+  size,
+  useFloating,
+} from '@floating-ui/react'
 
 import FormInput from '~/components/formInput'
 
@@ -57,16 +64,40 @@ const BaseSelect = <T, V = unknown>({
   const [searchValue, setSearchValue] = useState('')
 
   const rootRef = useRef<HTMLDivElement>(null)
+  const dropdownRef = useRef<HTMLDivElement | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const selectedRef = useRef<HTMLDivElement>(null)
   const onSearchRef = useRef(onSearch)
   const lastSearchRef = useRef('')
 
+  const { refs, floatingStyles } = useFloating({
+    open,
+    onOpenChange: setOpen,
+    placement: optionPosition === 'top' ? 'top-start' : 'bottom-start',
+    whileElementsMounted: autoUpdate,
+    middleware: [
+      offset(4),
+      flip({ padding: 8 }),
+      size({
+        apply({ rects, elements }) {
+          Object.assign(elements.floating.style, {
+            width: `${rects.reference.width}px`,
+          })
+        },
+      }),
+    ],
+  })
+
   const current = value !== undefined ? value : inner
 
-  const found = current == null ? null : (options.find((o) => setValue(o) === current) ?? null)
+  const found =
+    current == null
+      ? null
+      : (options.find((o) => setValue(o) === current) ?? null)
   const remembered =
-    current != null && selectedItem !== null && setValue(selectedItem) === current
+    current != null &&
+      selectedItem !== null &&
+      setValue(selectedItem) === current
       ? selectedItem
       : null
   const selected = found ?? remembered
@@ -75,7 +106,9 @@ const BaseSelect = <T, V = unknown>({
   const filtered =
     onSearch || !keyword
       ? options
-      : options.filter((o) => String(setLabel(o)).toLowerCase().includes(keyword))
+      : options.filter((o) =>
+        String(setLabel(o)).toLowerCase().includes(keyword)
+      )
 
   const showSearch = searchable || !!onSearch
 
@@ -105,7 +138,11 @@ const BaseSelect = <T, V = unknown>({
     if (!open) return
 
     const onMouseDown = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) {
+      const target = e.target as Node
+      const isInsideRoot = rootRef.current?.contains(target)
+      const isInsideDropdown = dropdownRef.current?.contains(target)
+
+      if (!isInsideRoot && !isInsideDropdown) {
         closeRef.current()
       }
     }
@@ -154,12 +191,15 @@ const BaseSelect = <T, V = unknown>({
   return (
     <div ref={rootRef} className="flex w-full flex-col gap-1">
       {label && (
-        <span className="text-sm font-medium text-theme-text transition-colors duration-300">
+        <span
+          className={`text-sm font-medium transition-colors duration-300 ${error ? 'text-danger' : 'text-theme-text'
+            }`}
+        >
           {label} {required && <span className="text-danger">*</span>}
         </span>
       )}
 
-      <div className="relative">
+      <div ref={refs.setReference} className="relative">
         <div
           ref={inputRef}
           role="combobox"
@@ -167,7 +207,7 @@ const BaseSelect = <T, V = unknown>({
           aria-invalid={!!error}
           tabIndex={disabled ? -1 : 0}
           className={`flex h-9 w-full flex-row items-stretch overflow-hidden rounded border bg-theme-surface outline-none transition-colors duration-300 ${error
-            ? 'border-danger'
+            ? 'border-danger animate-shake'
             : 'border-theme-border hover:border-theme-accent focus:border-theme-accent'
             } ${disabled
               ? 'cursor-not-allowed bg-theme-hover opacity-60'
@@ -184,7 +224,10 @@ const BaseSelect = <T, V = unknown>({
           }}
         >
           <span className="flex min-w-0 flex-1 items-center pl-2">
-            <span className={`truncate transition-colors duration-300 ${selected ? 'text-theme-text' : 'text-theme-text-muted'}`}>
+            <span
+              className={`truncate transition-colors duration-300 ${selected ? 'text-theme-text' : 'text-theme-text-muted'
+                }`}
+            >
               {selected ? setLabel(selected) : placeholder}
             </span>
           </span>
@@ -201,67 +244,77 @@ const BaseSelect = <T, V = unknown>({
           )}
 
           <span className="flex w-7 shrink-0 items-center justify-center text-theme-text-secondary transition-colors duration-300">
-            <IoChevronDown className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+            <IoChevronDown
+              className={`transition-transform duration-200 ${error ? 'text-danger' : ''
+                } ${open ? 'rotate-180' : ''}`}
+            />
           </span>
         </div>
 
         {open && (
-          <div
-            className={`absolute ${optionPosition === 'top' ? 'bottom-full mb-1' : 'top-full'
-              } left-0 z-10 mt-1 flex max-h-56 w-full flex-col gap-2 rounded border border-theme-border bg-theme-surface p-2 shadow-xl transition-colors duration-300`}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') close()
-            }}
-          >
-            {showSearch && (
-              <FormInput
-                placeholder="Search"
-                value={searchValue}
-                autoFocus
-                onChange={(e) => setSearchValue(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') e.preventDefault()
-                }}
-              />
-            )}
-
+          <FloatingPortal>
             <div
-              ref={listRef}
-              role="listbox"
-              className={`no-scrollbar relative flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto ${loading ? 'opacity-60' : ''}`}
+              ref={(node) => {
+                refs.setFloating(node)
+                dropdownRef.current = node
+              }}
+              style={floatingStyles}
+              className="z-9999 flex max-h-56 flex-col gap-2 rounded border border-theme-border bg-theme-surface p-2 shadow-xl transition-colors duration-300"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') close()
+              }}
             >
-              {filtered.length > 0 ? (
-                filtered.map((item, i) => {
-                  const isDisabled = setDisabled(item)
-                  const isSelected = item === selected
-
-                  return (
-                    <div
-                      key={`${String(setValue(item))}-${i}`}
-                      ref={isSelected ? selectedRef : undefined}
-                      role="option"
-                      aria-selected={isSelected}
-                      className={`rounded border p-2 transition-colors duration-300 ${isDisabled
-                        ? 'cursor-not-allowed select-none border-theme-border-subtle bg-theme-hover text-theme-text-muted opacity-60'
-                        : isSelected
-                          ? 'cursor-pointer border-theme-accent bg-theme-accent-soft font-medium text-theme-accent'
-                          : 'cursor-pointer bg-theme-surface border-theme-border-subtle text-theme-text hover:border-theme-accent hover:bg-theme-hover'
-                        }`}
-                      onClick={() => {
-                        if (!isDisabled) handleSelect(item)
-                      }}
-                    >
-                      {setLabel(item)}
-                    </div>
-                  )
-                })
-              ) : (
-                <span className="flex w-full items-center justify-center py-2 text-xs italic text-theme-text-muted transition-colors duration-300">
-                  {loading ? 'Loading...' : 'No Option Available'}
-                </span>
+              {showSearch && (
+                <FormInput
+                  placeholder="Search"
+                  value={searchValue}
+                  autoFocus
+                  onChange={(e) => setSearchValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.preventDefault()
+                  }}
+                />
               )}
+
+              <div
+                ref={listRef}
+                role="listbox"
+                className={`no-scrollbar relative flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto ${loading ? 'opacity-60' : ''
+                  }`}
+              >
+                {filtered.length > 0 ? (
+                  filtered.map((item, i) => {
+                    const isDisabled = setDisabled(item)
+                    const isSelected = item === selected
+
+                    return (
+                      <div
+                        key={`${String(setValue(item))}-${i}`}
+                        ref={isSelected ? selectedRef : undefined}
+                        role="option"
+                        aria-selected={isSelected}
+                        className={`rounded border p-2 transition-colors duration-300 ${isDisabled
+                          ? 'cursor-not-allowed select-none border-theme-border-subtle bg-theme-hover text-theme-text-muted opacity-60'
+                          : isSelected
+                            ? 'cursor-pointer border-theme-accent bg-theme-accent-soft font-medium text-theme-accent'
+                            : 'cursor-pointer bg-theme-surface border-theme-border-subtle text-theme-text hover:border-theme-accent hover:bg-theme-hover'
+                          }`}
+                        onClick={() => {
+                          if (!isDisabled) handleSelect(item)
+                        }}
+                      >
+                        {setLabel(item)}
+                      </div>
+                    )
+                  })
+                ) : (
+                  <span className="flex w-full items-center justify-center py-2 text-xs italic text-theme-text-muted transition-colors duration-300">
+                    {loading ? 'Loading...' : 'No Option Available'}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
+          </FloatingPortal>
         )}
       </div>
 
@@ -285,15 +338,17 @@ function FormSelect<T, V = unknown>({
     <Controller
       name={name}
       control={form.control}
-      render={({ field, fieldState }) => (
-        <BaseSelect<T, V>
-          {...props}
-          inputRef={field.ref}
-          value={(field.value ?? null) as V | null}
-          onChange={(v) => field.onChange(v)}
-          error={fieldState.error?.message ?? error}
-        />
-      )}
+      render={({ field, fieldState }) => {
+        return (
+          <BaseSelect<T, V>
+            {...props}
+            inputRef={field.ref}
+            value={(field.value ?? null) as V | null}
+            onChange={(v) => field.onChange(v)}
+            error={fieldState.error?.message ?? error}
+          />
+        )
+      }}
     />
   )
 }

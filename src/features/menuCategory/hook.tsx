@@ -1,0 +1,54 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+
+import { defaultPagination } from '~/lib/api-types'
+import { useMenuCategoryStore } from '~/stores/menuCategory'
+import { menuCategoryApi } from '~/features/menuCategory/api'
+import { type TFilterMenuCategorySchema } from '~/validators/menuCategory'
+
+export const useGetListMenuCategory = (params: TFilterMenuCategorySchema) => {
+  const setPagination = useMenuCategoryStore((s) => s.setPagination)
+  const setData = useMenuCategoryStore((s) => s.setData)
+
+  return useQuery({
+    queryKey: ['get-list-menu-category', params],
+    queryFn: async () => {
+      const response = await menuCategoryApi.list(params)
+      setPagination(response?.data?.pagination ?? defaultPagination)
+      setData(response?.data?.list ?? [])
+      return response?.data
+    },
+    staleTime: 60_000,
+  })
+}
+
+export const useDeleteMenuCategory = () => {
+  const queryClient = useQueryClient()
+  const setFilter = useMenuCategoryStore((s) => s.setFilter)
+
+  return useMutation({
+    mutationKey: ['delete-menu-category'],
+    mutationFn: (id: string) => menuCategoryApi.delete(id),
+    onSuccess: (response) => {
+      toast.success(response.message)
+
+      const { filter, data } = useMenuCategoryStore.getState().menuCategory
+      const currentPage = filter.page ?? 1
+
+      if (data.length <= 1 && currentPage > 1) {
+        setFilter({
+          ...filter,
+          page: currentPage - 1,
+        })
+        queryClient.invalidateQueries({
+          queryKey: ['get-list-menu-category'],
+          refetchType: 'none',
+        })
+      } else {
+        queryClient.invalidateQueries({
+          queryKey: ['get-list-menu-category'],
+        })
+      }
+    },
+  })
+}

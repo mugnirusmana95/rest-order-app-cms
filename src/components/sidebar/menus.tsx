@@ -1,6 +1,6 @@
 
 import type { IconType } from 'react-icons'
-import { CiViewTable, CiFaceSmile, CiBoxes } from 'react-icons/ci'
+import { CiViewTable, CiDatabase } from 'react-icons/ci'
 
 export type TChildMenu = {
   id: string
@@ -24,64 +24,71 @@ export const useListMenu = (): TMenu[] => {
       icon: CiViewTable,
     },
     {
-      id: 'profile',
-      label: 'Profile',
-      path: '/profile',
-      icon: CiFaceSmile,
-    },
-    {
-      id: 'menu-level',
-      label: 'Menu Level',
-      icon: CiBoxes,
+      id: 'master',
+      label: 'Master',
+      // path: '',
+      icon: CiDatabase,
       children: [
         {
-          id: 'menu-level-1',
-          label: 'Level 1',
-          path: '/menu-level/level-1',
-          children: [
-            {
-              id: 'menu-level-1-1-a',
-              label: 'Level 2',
-              path: '/menu-level/level-2',
-              permission: 'permission.read',
-            },
-            {
-              id: 'menu-level-1-1-b',
-              label: 'Level 2',
-              path: '/menu-level/level-2',
-              children: [
-                {
-                  id: 'menu-level-1-1-1-a',
-                  label: 'Level 3',
-                  path: '/menu-level/level-3',
-                  permission: 'permission.read',
-                },
-                {
-                  id: 'menu-level-1-1-1-b',
-                  label: 'Level 3',
-                  permission: 'permission.read',
-                  children: [
-                    {
-                      id: 'menu-level-1-1-1-1',
-                      label: 'Level 4',
-                      path: '/test',
-                      permission: 'permission.read',
-                      badge: 1,
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        {
-          id: 'menu-level-2',
-          label: 'Permission',
-          path: '/menu-level/level-1',
-          permission: 'permission.read',
-          badge: 2,
-        },
-      ],
+          id: 'menu-cetegory',
+          label: 'Menu Cetegory',
+          path: '/master/menu-cetegory',
+        }
+      ]
     },
+    // {
+    //   id: 'menu-level',
+    //   label: 'Menu Level',
+    //   icon: CiBoxes,
+    //   children: [
+    //     {
+    //       id: 'menu-level-1',
+    //       label: 'Level 1',
+    //       path: '/menu-level/level-1',
+    //       children: [
+    //         {
+    //           id: 'menu-level-1-1-a',
+    //           label: 'Level 2',
+    //           path: '/menu-level/level-2',
+    //           permission: 'permission.read',
+    //         },
+    //         {
+    //           id: 'menu-level-1-1-b',
+    //           label: 'Level 2',
+    //           path: '/menu-level/level-2',
+    //           children: [
+    //             {
+    //               id: 'menu-level-1-1-1-a',
+    //               label: 'Level 3',
+    //               path: '/menu-level/level-3',
+    //               permission: 'permission.read',
+    //             },
+    //             {
+    //               id: 'menu-level-1-1-1-b',
+    //               label: 'Level 3',
+    //               permission: 'permission.read',
+    //               children: [
+    //                 {
+    //                   id: 'menu-level-1-1-1-1',
+    //                   label: 'Level 4',
+    //                   path: '/test',
+    //                   permission: 'permission.read',
+    //                   badge: 1,
+    //                 },
+    //               ],
+    //             },
+    //           ],
+    //         },
+    //       ],
+    //     },
+    //     {
+    //       id: 'menu-level-2',
+    //       label: 'Permission',
+    //       path: '/menu-level/level-1',
+    //       permission: 'permission.read',
+    //       badge: 2,
+    //     },
+    //   ],
+    // },
   ]
 }

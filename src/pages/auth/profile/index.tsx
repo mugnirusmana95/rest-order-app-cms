@@ -158,7 +158,7 @@ const ProfilePage = () => {
               header: 'Email',
               sortable: true,
               value: 'profile.email',
-              customRender: (val) => <a href={`mailto:${val}`}>{val}</a>,
+              customRender: (val) => <a href={`mailto:${val}`}>{val.name}</a>,
             }
           ]}
           actionColumn={(item) => {

@@ -1,13 +1,13 @@
 import type { ComponentProps } from 'react'
 import { AiOutlineLoading3Quarters } from 'react-icons/ai'
 
-type TButtonType = 'primary' | 'danger' | 'info' | 'success' | 'reset' | 'theme' | null
+export type TButtonType = 'primary' | 'danger' | 'info' | 'success' | 'reset' | 'theme' | null
 
 type ButtonProps = Omit<ComponentProps<'button'>, 'name'> & {
   isLoading?: boolean
   variant?: TButtonType
   isWidthFull?: boolean
-  label?: string
+  label?: React.ReactNode
 }
 
 const variantClasses: Record<Exclude<TButtonType, null>, string> = {

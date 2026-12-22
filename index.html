@@ -1,22 +1,24 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>sk-ts-react</title>
-    <script>
-      try {
-        var m = localStorage.getItem('mode');
-        var t = localStorage.getItem('theme');
-        if (m === 'light' || m === 'dark') document.documentElement.setAttribute('data-mode', m);
-        if (t === 'rose' || t === 'emerald' || t === 'ember' || t === 'violet' || t === 'cyan' || t === 'indigo' || t === 'amber' || t === 'slate') document.documentElement.setAttribute('data-theme', t);
-      } catch (e) {}
-    </script>
-  </head>
 
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/index.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sk-ts-react</title>
+  <script>
+    try {
+      var m = localStorage.getItem('mode')
+      var t = localStorage.getItem('theme')
+      if (m === 'light' || m === 'dark') document.documentElement.setAttribute('data-mode', m)
+      if (t === 'rose' || t === 'emerald' || t === 'ember' || t === 'violet' || t === 'cyan' || t === 'indigo' || t === 'amber' || t === 'slate') document.documentElement.setAttribute('data-theme', t)
+    } catch (e) { }
+  </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/index.tsx"></script>
+</body>
+
 </html>

@@ -1,3 +1,34 @@
+export type TGlobal = {
+  id: string
+  createdAt: Date
+  updatedAt: Date
+  deletedAt?: Date
+  isDeleted?: boolean
+}
+
+export const defaultPagination = {
+  page: 1,
+  limit: 10,
+  totalData: 0,
+  totalPage: 0,
+  hasPrevPage: false,
+  hasNextPage: false
+}
+
+export type ApiPagination = {
+  page: number
+  limit: number
+  totalData: number
+  totalPage: number
+  hasPrevPage: boolean
+  hasNextPage: boolean
+}
+
+export type PaginatedData<T> = {
+  list: T[]
+  pagination: ApiPagination
+}
+
 export type ApiResponse<T = null> = {
   status: number
   isSuccess: boolean

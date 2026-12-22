@@ -5,31 +5,34 @@ import FormCheckbox from '~/components/formCheckbox'
 import FormSelect from '~/components/formSelect'
 import { useTranslation } from '~/hooks/useTranslation'
 
-import { IoTriangle } from 'react-icons/io5'
-import { IoReloadOutline } from 'react-icons/io5'
+import { IoTriangle, IoReloadOutline } from 'react-icons/io5'
 
 type TSort = {
   column: string
-  value: 'asc' | 'desc'
+  value: 'ASC' | 'DESC'
 }
 
 export type TSortInput = {
   column: string
-  value?: 'asc' | 'desc' | null
+  value?: 'ASC' | 'DESC' | null
 }
 
 type TSortIconProps = {
-  value?: 'asc' | 'desc'
+  value?: 'ASC' | 'DESC'
   order?: number
 }
 
 type TCell = {
   label?: string
   width?: string
+  sortable?: boolean
+  sortValue?: 'ASC' | 'DESC'
+  sortOrder?: number
+  onSort?: () => void
   children: React.ReactNode
 }
 
-type TColumn<T> = {
+export type TColumn<T> = {
   id: string
   header: string
   value: string
@@ -38,7 +41,7 @@ type TColumn<T> = {
     value: number
     type: 'px' | '%' | 'rem'
   }
-  customRender?: (value: any, row: T, index: number) => React.ReactNode
+  customRender?: (row: T) => React.ReactNode
 }
 
 type TChecked = {
@@ -97,12 +100,12 @@ const SortIcon = ({ value, order }: TSortIconProps) => (
     <span className="flex flex-col items-center justify-center gap-0.5">
       <IoTriangle
         size={8}
-        className={`transition-colors duration-300 ${value === 'asc' ? '' : 'text-theme-text-muted/20'}`}
+        className={`transition-colors duration-300 ${value === 'ASC' ? '' : 'text-theme-text-muted/20'}`}
       />
 
       <IoTriangle
         size={8}
-        className={`rotate-180 transition-colors duration-300 ${value === 'desc' ? '' : 'text-theme-text-muted/20'
+        className={`rotate-180 transition-colors duration-300 ${value === 'DESC' ? '' : 'text-theme-text-muted/20'
           }`}
       />
     </span>
@@ -114,7 +117,6 @@ const SortIcon = ({ value, order }: TSortIconProps) => (
     )}
   </span>
 )
-
 
 const Table = <T extends Record<string, any>>({
   withIncrement = false,
@@ -138,16 +140,17 @@ const Table = <T extends Record<string, any>>({
   const { t } = useTranslation()
 
   const sort = useMemo(() => {
-    return (defaultSort ?? []).filter(
-      (item) =>
-        (item.value === 'asc' || item.value === 'desc') &&
-        columns.some((col) => col.id === item.column && col.sortable)
-    )
+    return (defaultSort ?? [])
+      .filter(
+        (item) =>
+          (item.value === 'ASC' || item.value === 'DESC') &&
+          columns.some((col) => col.id === item.column && col.sortable)
+      )
       .map((item) => ({
         column: item.column,
-        value: item.value as 'asc' | 'desc',
+        value: item.value as 'ASC' | 'DESC',
       }))
-  }, [defaultSort])
+  }, [defaultSort, columns])
 
   const handleSort = (column: string) => {
     const currentSort = sort.find((item) => item.column === column)
@@ -155,11 +158,11 @@ const Table = <T extends Record<string, any>>({
     let nextSort: TSort[]
 
     if (!currentSort) {
-      nextSort = [...sort, { column, value: 'asc' }]
-    } else if (currentSort.value === 'asc') {
+      nextSort = [...sort, { column, value: 'ASC' }]
+    } else if (currentSort.value === 'ASC') {
       nextSort = sort.map((item) =>
         item.column === column
-          ? { ...item, value: 'desc' }
+          ? { ...item, value: 'DESC' }
           : item
       )
     } else {
@@ -263,7 +266,7 @@ const Table = <T extends Record<string, any>>({
     return (
       <div className="table-row">
         {withIncrement && (
-          <div className={cell}>
+          <div className={`${cell} lg:w-px`}>
             <div className="w-full h-full flex items-center justify-center">
               No
             </div>
@@ -271,7 +274,7 @@ const Table = <T extends Record<string, any>>({
         )}
 
         {withCheckbox && (
-          <div className={cellRow}>
+          <div className={`${cellRow} lg:w-px`}>
             <div className="w-full flex items-center justify-center">
               <FormCheckbox
                 disabled={disabled}
@@ -285,8 +288,8 @@ const Table = <T extends Record<string, any>>({
         {renderHeaderData()}
 
         {actionColumn && (
-          <div className={cellRowEnd}>
-            <div className="w-fit flex items-center justify-center">
+          <div className={`${cellRowEnd} lg:w-px`}>
+            <div className="w-full flex items-center justify-center">
               {actionHeader}
             </div>
           </div>
@@ -323,12 +326,22 @@ const Table = <T extends Record<string, any>>({
 
         {columns.map((col) => {
           const value = getValue(row, col.value)
+          const sortIndex = sort.findIndex((item) => item.column === col.id)
+          const currentSort = sort[sortIndex]
 
           return (
-            <Cell key={col.id} label={col.header} width={getWidth(col)}>
+            <Cell
+              key={col.id}
+              label={col.header}
+              width={getWidth(col)}
+              sortable={col.sortable}
+              sortValue={currentSort?.value}
+              sortOrder={currentSort ? sortIndex + 1 : undefined}
+              onSort={() => handleSort(col.id)}
+            >
               <div className="w-full min-w-0 text-left break-all sm:wrap-break-word lg:w-auto lg:break-normal">
                 {col.customRender
-                  ? col.customRender(value, row, index)
+                  ? col.customRender(row)
                   : value}
               </div>
             </Cell>
@@ -336,8 +349,10 @@ const Table = <T extends Record<string, any>>({
         })}
 
         {actionColumn && (
-          <Cell>
-            <div className="w-fit flex flex-row flex-wrap justify-end gap-1">{actionColumn(row, index)}</div>
+          <Cell width="1px">
+            <div className="w-fit flex flex-row flex-wrap lg:flex-nowrap justify-end gap-1">
+              {actionColumn(row, index)}
+            </div>
           </Cell>
         )}
       </div>
@@ -425,16 +440,36 @@ const Table = <T extends Record<string, any>>({
     return null
   }
 
-  const Cell = ({ label, width, children }: TCell) => (
+  const Cell = ({
+    label,
+    width,
+    sortable,
+    sortValue,
+    sortOrder,
+    onSort,
+    children,
+  }: TCell) => (
     <div
       className={`${!label || label === 'Select' || label === 'No' ? cellRow : cell} ${label ? 'justify-between' : 'justify-end'} ${width ? 'lg:w-(--col-w)' : ''
         }`}
       style={width ? ({ '--col-w': width } as React.CSSProperties) : undefined}
     >
       {label && (
-        <span className="shrink-0 font-semibold text-theme-text-muted transition-colors duration-300 lg:hidden">
-          {label}
-        </span>
+        sortable ? (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onSort}
+            className="w-full shrink-0 flex items-center justify-between gap-1.5 font-semibold text-theme-text-muted hover:text-theme-text transition-colors duration-300 cursor-pointer select-none lg:hidden"
+          >
+            <span>{label}</span>
+            <SortIcon value={sortValue} order={sortOrder} />
+          </button>
+        ) : (
+          <span className="shrink-0 font-semibold text-theme-text-muted transition-colors duration-300 lg:hidden">
+            {label}
+          </span>
+        )
       )}
 
       {children}
