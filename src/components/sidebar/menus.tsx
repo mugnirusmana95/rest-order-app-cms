@@ -30,9 +30,14 @@ export const useListMenu = (): TMenu[] => {
       icon: CiDatabase,
       children: [
         {
-          id: 'menu-cetegory',
+          id: 'menu-category',
           label: 'Menu Cetegory',
-          path: '/master/menu-cetegory',
+          path: '/master/menu-category',
+        },
+        {
+          id: 'menu-meta',
+          label: 'Menu Meta',
+          path: '/master/menu-meta',
         }
       ]
     },

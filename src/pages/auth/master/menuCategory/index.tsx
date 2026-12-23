@@ -29,7 +29,7 @@ import {
 
 import { type TFilterMenuCategorySchema } from '~/validators/menuCategory'
 
-const MasterMenuCategoryPage = () => {
+const ListMenuCategoryPage = () => {
   const navigate = useNavigate()
 
   const menuCategoryData = useMenuCategoryStore((s) => s.menuCategory)
@@ -39,7 +39,7 @@ const MasterMenuCategoryPage = () => {
   const [showConfirmDelete, setShowConfirmDelete] = useState<boolean>(false)
   const [selectedData, setSelectedData] = useState<TMenuCategory | null>(null)
 
-  const { isLoading } = useGetListMenuCategory(menuCategoryData?.filter)
+  const { isFetching } = useGetListMenuCategory(menuCategoryData?.filter)
   const { mutate: deleteMenuCategory, isPending: isDeleting } = useDeleteMenuCategory()
 
   const form = useForm<TFilterMenuCategorySchema>({
@@ -57,8 +57,10 @@ const MasterMenuCategoryPage = () => {
     setMenuCategoryFilter({
       ...menuCategoryData.filter,
       page: 1,
+      limit: 10,
       search: '',
-      isActive: undefined
+      isActive: undefined,
+      orderBy: undefined
     })
   }
 
@@ -82,11 +84,11 @@ const MasterMenuCategoryPage = () => {
     setShowConfirmDelete(false)
   }
 
-  const loadingState = useMemo(() => isLoading || isDeleting, [isLoading, isDeleting])
+  const loadingState = useMemo(() => isFetching || isDeleting, [isFetching, isDeleting])
 
   const defaultSort = useMemo(
     () => menuCategoryData.filter?.orderBy ? parseOrderBy(menuCategoryData.filter?.orderBy) : [],
-    [menuCategoryData.filter?.orderBy]
+    [menuCategoryData.filter]
   )
 
   const columns = useMemo(() => {
@@ -131,14 +133,14 @@ const MasterMenuCategoryPage = () => {
         header: 'Created Date',
         sortable: true,
         value: 'createdAt',
-        customRender: (val) => moment(val.createdAt).format('YYYY-MM-DD')
+        customRender: (val) => moment(val.createdAt).format('YYYY-MM-DD HH:mm:ss')
       },
       {
         id: 'updatedAt',
         header: 'Updated Date',
         sortable: true,
         value: 'updatedAt',
-        customRender: (val) => moment(val.updatedAt).format('YYYY-MM-DD')
+        customRender: (val) => moment(val.updatedAt).format('YYYY-MM-DD HH:mm:ss')
       }
     )
 
@@ -168,10 +170,11 @@ const MasterMenuCategoryPage = () => {
           <Button
             label={(
               <div className="flex flex-row gap-1">
-                <span>+</span>
+                {!loadingState && <span>+</span>}
               </div>
             )}
-            onClick={() => navigate('/master/menu-cetegory/create')}
+            isLoading={loadingState} disabled={loadingState}
+            onClick={() => navigate('/master/menu-category/create')}
           />
         </Tooltip>
       </div>
@@ -218,7 +221,7 @@ const MasterMenuCategoryPage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <ActionButton onClick={() => navigate(`/master/menu-cetegory/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  <ActionButton onClick={() => navigate(`/master/menu-category/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   <ActionButton
                     onClick={() => {
                       setSelectedData(item)
@@ -230,6 +233,7 @@ const MasterMenuCategoryPage = () => {
                 </div>
               )
             }}
+            pagination={menuCategoryData?.pagination}
             defaultSort={defaultSort}
             onSortChange={(sort) => {
               setMenuCategoryFilter({
@@ -267,4 +271,4 @@ const MasterMenuCategoryPage = () => {
   )
 }
 
-export default MasterMenuCategoryPage
+export default ListMenuCategoryPage

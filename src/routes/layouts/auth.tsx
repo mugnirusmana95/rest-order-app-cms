@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 
 import { useIsAuthed } from '~/stores/auth'
@@ -7,11 +7,39 @@ import Sidebar from '~/components/sidebar'
 import Themebar from '~/components/themebar'
 import Header from '~/components/header'
 
+import { useMenuCategoryStore } from '~/stores/menuCategory'
+import { useMenuMetaStore } from '~/stores/menuMeta'
+
+const FILTER_GUARDS = [
+  {
+    prefix: '/master/menu-category',
+    reset: () => useMenuCategoryStore.getState().clearState(),
+  },
+  {
+    prefix: '/master/menu-meta',
+    reset: () => useMenuMetaStore.getState().clearState(),
+  },
+]
+
 const AuthLayout = () => {
   const isAuth = useIsAuthed()
   const location = useLocation()
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
+
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+
+  useEffect(() => {
+    const { pathname } = location
+
+    for (const guard of FILTER_GUARDS) {
+      const isInsideModule =
+        pathname === guard.prefix || pathname.startsWith(`${guard.prefix}/`)
+
+      if (!isInsideModule) {
+        guard.reset()
+      }
+    }
+  }, [location.pathname])
 
   useLayoutEffect(() => {
     if (mainRef.current) mainRef.current.scrollTop = 0

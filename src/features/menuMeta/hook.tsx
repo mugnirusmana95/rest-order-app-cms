@@ -1,25 +1,33 @@
+import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { defaultPagination } from '~/lib/api-types'
 import { useMenuMetaStore } from '~/stores/menuMeta'
 import { menuMetaApi } from '~/features/menuMeta/api'
-import type { TFilterMenuMetaSchema, TCreateMenuMetaSchema, TUpdateMenuMetaSchema } from '~/validators/menuMeta'
+import type { TFilterMenuMetaSchema, TCreateMenuMetaPayload, TUpdateMenuMetaPayload } from '~/validators/menuMeta'
 
 export const useGetListMenuMeta = (params: TFilterMenuMetaSchema) => {
   const setPagination = useMenuMetaStore((s) => s.setPagination)
   const setData = useMenuMetaStore((s) => s.setData)
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ['get-list-menu-meta', params],
     queryFn: async () => {
       const response = await menuMetaApi.list(params)
-      setPagination(response?.data?.pagination ?? defaultPagination)
-      setData(response?.data?.list ?? [])
       return response?.data
     },
     staleTime: 60_000,
   })
+
+  useEffect(() => {
+    if (query.data) {
+      setPagination(query.data.pagination ?? defaultPagination)
+      setData(query.data.list ?? [])
+    }
+  }, [query.data, setPagination, setData])
+
+  return query
 }
 
 export const useDetailMenuMeta = (
@@ -42,7 +50,7 @@ export const useCreateMenuMeta = () => {
 
   return useMutation({
     mutationKey: ['create-menu-meta'],
-    mutationFn: (body: TCreateMenuMetaSchema) => menuMetaApi.create(body),
+    mutationFn: (body: TCreateMenuMetaPayload) => menuMetaApi.create(body),
     onSuccess: (response) => {
       toast.success(response.message)
 
@@ -58,7 +66,7 @@ export const useUpdateMenuMeta = () => {
 
   return useMutation({
     mutationKey: ['update-menu-meta'],
-    mutationFn: (data: { id: string; body: TUpdateMenuMetaSchema }) =>
+    mutationFn: (data: { id: string; body: TUpdateMenuMetaPayload }) =>
       menuMetaApi.update(data.id, data.body),
     onSuccess: (response, variables) => {
       toast.success(response.message)

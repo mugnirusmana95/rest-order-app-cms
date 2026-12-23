@@ -21,24 +21,41 @@ export const filterMenuCategorySchema = z.object({
   orderBy: z.string().nullable().optional()
 })
 
+const requiredImageSchema = z
+  .custom<File | undefined>()
+  .refine((file): file is File => file instanceof File && file.size > 0, {
+    message: 'File is required',
+  })
+  .refine(
+    (file) => !(file instanceof File) || file.size <= MAX_FILE_SIZE_BYTES,
+    `Max file size is ${MAX_FILE_SIZE_MB} MB`
+  )
+  .refine(
+    (file) => !(file instanceof File) || ACCEPTED_IMAGE_TYPES.includes(file.type),
+    'Only .jpg, .jpeg and .png formats are supported'
+  )
+
+const optionalImageSchema = z
+  .custom<File | null | undefined>()
+  .refine(
+    (file) => !file || file instanceof File,
+    'Invalid file'
+  )
+  .refine(
+    (file) => !(file instanceof File) || file.size <= MAX_FILE_SIZE_BYTES,
+    `Max file size is ${MAX_FILE_SIZE_MB} MB`
+  )
+  .refine(
+    (file) => !(file instanceof File) || ACCEPTED_IMAGE_TYPES.includes(file.type),
+    'Only .jpg, .jpeg and .png formats are supported'
+  )
+  .optional()
+  .nullable()
+
 export const createMenuCategorySchema = z.object({
   name: z.string().trim().min(1, 'Name is required'),
   slug: z.string().trim().min(1, 'Slug is required'),
-  image: z
-    .instanceof(File, { message: 'File is required' })
-    .or(z.undefined())
-    .refine((file): file is File => file instanceof File, {
-      message: 'File is required',
-    })
-    .refine((file) => file.size > 0, 'File is required')
-    .refine(
-      (file) => file.size <= MAX_FILE_SIZE_BYTES,
-      `Max file size is ${MAX_FILE_SIZE_MB} MB`
-    )
-    .refine(
-      (file) => ACCEPTED_IMAGE_TYPES.includes(file.type),
-      'Only .jpg, .jpeg and .png formats are supported'
-    ),
+  image: requiredImageSchema,
   isActive: z.boolean(),
   description: z.string().trim().nullable().optional(),
 })
@@ -46,21 +63,7 @@ export const createMenuCategorySchema = z.object({
 export const updateMenuCategorySchema = z.object({
   name: z.string().trim().min(1, 'Name is required'),
   slug: z.string().trim().min(1, 'Slug is required'),
-  image: z
-    .instanceof(File, { message: 'File is required' })
-    .or(z.undefined())
-    .refine((file): file is File => file instanceof File, {
-      message: 'File is required',
-    })
-    .refine((file) => file.size > 0, 'File is required')
-    .refine(
-      (file) => file.size <= MAX_FILE_SIZE_BYTES,
-      `Max file size is ${MAX_FILE_SIZE_MB} MB`
-    )
-    .refine(
-      (file) => ACCEPTED_IMAGE_TYPES.includes(file.type),
-      'Only .jpg, .jpeg and .png formats are supported'
-    ).optional().nullable(),
+  image: optionalImageSchema,
   isActive: z.boolean(),
   description: z.string().trim().nullable().optional(),
 })

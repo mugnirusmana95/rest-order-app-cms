@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
@@ -9,17 +10,25 @@ import type { TFilterMenuCategorySchema, TCreateMenuCategorySchema, TUpdateMenuC
 export const useGetListMenuCategory = (params: TFilterMenuCategorySchema) => {
   const setPagination = useMenuCategoryStore((s) => s.setPagination)
   const setData = useMenuCategoryStore((s) => s.setData)
-
-  return useQuery({
+  let isLoading = true
+  const query = useQuery({
     queryKey: ['get-list-menu-category', params],
     queryFn: async () => {
       const response = await menuCategoryApi.list(params)
-      setPagination(response?.data?.pagination ?? defaultPagination)
-      setData(response?.data?.list ?? [])
+      isLoading = false
       return response?.data
     },
     staleTime: 60_000,
   })
+
+  useEffect(() => {
+    if (query.data) {
+      setPagination(query.data.pagination ?? defaultPagination)
+      setData(query.data.list ?? [])
+    }
+  }, [query.data, setPagination, setData])
+
+  return query
 }
 
 export const useDetailMenuCategory = (

@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import type { ChangeEvent, ComponentProps } from 'react'
 import { Controller, useFormContext, type UseFormReturn } from 'react-hook-form'
 
 type FormInputProps = Omit<ComponentProps<'input'>, 'name'> & {
@@ -10,8 +10,15 @@ type FormInputProps = Omit<ComponentProps<'input'>, 'name'> & {
   name?: string
   label?: string
   error?: string
+  /** Fungsi untuk memformat tampilan di input (contoh: NPWP, formatNumber) */
+  mask?: (value: string) => string
+  /** Fungsi opsional untuk membersihkan mask. Default: hapus selain angka (\D) */
+  unmask?: (value: string) => string
+  /** true: value di form ikut di-mask | false: value di form bersih (default) */
+  keepMask?: boolean
 }
 
+// BaseInput tidak perlu diubah sama sekali
 const BaseInput = ({
   iconLeft,
   iconRight,
@@ -22,7 +29,7 @@ const BaseInput = ({
   className,
   required,
   ...props
-}: FormInputProps) => {
+}: Omit<FormInputProps, 'mask' | 'unmask' | 'keepMask'>) => {
   const id = props.id ?? props.name
 
   return (
@@ -73,25 +80,70 @@ const BaseInput = ({
   )
 }
 
-const FormInput = ({ name, error, ...props }: FormInputProps) => {
+const defaultUnmask = (value: string) => value.replace(/\D/g, '')
+
+const FormInput = ({
+  name,
+  error,
+  mask,
+  unmask = defaultUnmask,
+  keepMask = false,
+  onChange,
+  ...props
+}: FormInputProps) => {
   const form = useFormContext() as UseFormReturn | null
 
   if (!form || !name) {
-    return <BaseInput name={name} error={error} {...props} />
+    return (
+      <BaseInput
+        name={name}
+        error={error}
+        onChange={onChange}
+        value={
+          mask && props.value !== undefined && props.value !== null
+            ? mask(String(props.value))
+            : props.value
+        }
+        {...props}
+      />
+    )
   }
 
   return (
     <Controller
       name={name}
       control={form.control}
-      render={({ field, fieldState }) => (
-        <BaseInput
-          {...props}
-          {...field}
-          value={field.value ?? ''}
-          error={fieldState.error?.message ?? error}
-        />
-      )}
+      render={({ field, fieldState }) => {
+        const rawValue = field.value ?? ''
+        // Value yang ditampilkan di kotak input selalu di-mask jika prop `mask` diberikan
+        const displayValue = mask ? mask(String(rawValue)) : rawValue
+
+        const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+          const inputValue = e.target.value
+
+          if (mask) {
+            const nextValue = keepMask
+              ? mask(inputValue)
+              : unmask(inputValue)
+
+            field.onChange(nextValue)
+          } else {
+            field.onChange(inputValue)
+          }
+
+          onChange?.(e)
+        }
+
+        return (
+          <BaseInput
+            {...props}
+            {...field}
+            value={displayValue}
+            onChange={handleChange}
+            error={fieldState.error?.message ?? error}
+          />
+        )
+      }}
     />
   )
 }

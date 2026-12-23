@@ -37,7 +37,7 @@ const defaultValues: TUpdateMenuCategorySchema = {
   description: '',
 }
 
-const MasterFormMenuCategoryPage = () => {
+const FormMenuCategoryPage = () => {
   const { id } = useParams<{ id: string }>()
   const isEdit = Boolean(id)
 
@@ -104,8 +104,15 @@ const MasterFormMenuCategoryPage = () => {
   }, [isEdit, detailData, form])
 
   useEffect(() => {
-    form.setValue('slug', slugify(formName ?? ''), { shouldValidate: true })
-  }, [formName, form])
+    if (!isEdit) {
+      const isDirty = form.getFieldState('name').isDirty
+      if (!isDirty && !formName) return
+
+      form.setValue('slug', slugify(formName ?? ''), {
+        shouldValidate: isDirty || Boolean(formName),
+      })
+    }
+  }, [formName, form, isEdit])
 
   return (
     <div className="flex w-full flex-col gap-5">
@@ -218,4 +225,4 @@ const MasterFormMenuCategoryPage = () => {
   )
 }
 
-export default MasterFormMenuCategoryPage
+export default FormMenuCategoryPage
