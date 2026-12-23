@@ -20,11 +20,44 @@ export const filterMenuMetaSchema = z.object({
 export const createMenuMetaSchema = z.object({
   name: z.string().trim().min(1, 'Name is required'),
   isActive: z.boolean(),
+  options: z.array(
+    z.object({
+      name: z.string().trim().min(1, 'Option name is required'),
+      additionalPrice: z
+        .number('Option additional price must be a number')
+        .refine((value) => !Number.isNaN(value), 'Option additional price is required'),
+      sequence: z
+        .number('Option sequence must be a number')
+        .int('Option sequence must be an integer')
+        .min(1, 'Option sequence must be at least 1'),
+      isActive: z.preprocess(
+        (val) => (typeof val === 'boolean' ? val : val === 'true' ? true : val === 'false' ? false : undefined),
+        z.boolean('Status satus must be a boolean')
+      ).nullable().optional(),
+    })
+  )
 })
 
 export const updateMenuMetaSchema = z.object({
   name: z.string().trim().min(1, 'Name is required'),
   isActive: z.boolean(),
+  options: z.array(
+    z.object({
+      id: z.string().nullable().optional(),
+      name: z.string().trim().min(1, 'Option name is required'),
+      additionalPrice: z
+        .number('Option additional price must be a number')
+        .refine((value) => !Number.isNaN(value), 'Option additional price is required'),
+      sequence: z
+        .number('Option sequence must be a number')
+        .int('Option sequence must be an integer')
+        .min(1, 'Option sequence must be at least 1'),
+      isActive: z.preprocess(
+        (val) => (typeof val === 'boolean' ? val : val === 'true' ? true : val === 'false' ? false : undefined),
+        z.boolean('Status satus must be a boolean')
+      ).nullable().optional(),
+    })
+  )
 })
 
 export type TFilterMenuMetaSchema = z.infer<typeof filterMenuMetaSchema>
