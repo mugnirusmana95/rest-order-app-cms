@@ -26,6 +26,10 @@ export const createMenuCategorySchema = z.object({
   slug: z.string().trim().min(1, 'Slug is required'),
   image: z
     .instanceof(File, { message: 'File is required' })
+    .or(z.undefined())
+    .refine((file): file is File => file instanceof File, {
+      message: 'File is required',
+    })
     .refine((file) => file.size > 0, 'File is required')
     .refine(
       (file) => file.size <= MAX_FILE_SIZE_BYTES,
@@ -44,6 +48,10 @@ export const updateMenuCategorySchema = z.object({
   slug: z.string().trim().min(1, 'Slug is required'),
   image: z
     .instanceof(File, { message: 'File is required' })
+    .or(z.undefined())
+    .refine((file): file is File => file instanceof File, {
+      message: 'File is required',
+    })
     .refine((file) => file.size > 0, 'File is required')
     .refine(
       (file) => file.size <= MAX_FILE_SIZE_BYTES,

@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { defaultPagination } from '~/lib/api-types'
 import { useMenuCategoryStore } from '~/stores/menuCategory'
 import { menuCategoryApi } from '~/features/menuCategory/api'
-import { type TFilterMenuCategorySchema } from '~/validators/menuCategory'
+import type { TFilterMenuCategorySchema, TCreateMenuCategorySchema, TUpdateMenuCategorySchema } from '~/validators/menuCategory'
 
 export const useGetListMenuCategory = (params: TFilterMenuCategorySchema) => {
   const setPagination = useMenuCategoryStore((s) => s.setPagination)
@@ -42,7 +42,7 @@ export const useCreateMenuCategory = () => {
 
   return useMutation({
     mutationKey: ['create-menu-category'],
-    mutationFn: (body: FormData) => menuCategoryApi.create(body),
+    mutationFn: (body: TCreateMenuCategorySchema) => menuCategoryApi.create(body),
     onSuccess: (response) => {
       toast.success(response.message)
 
@@ -58,7 +58,7 @@ export const useUpdateMenuCategory = () => {
 
   return useMutation({
     mutationKey: ['update-menu-category'],
-    mutationFn: (data: { id: string; body: FormData }) =>
+    mutationFn: (data: { id: string; body: TUpdateMenuCategorySchema }) =>
       menuCategoryApi.update(data.id, data.body),
     onSuccess: (response, variables) => {
       toast.success(response.message)

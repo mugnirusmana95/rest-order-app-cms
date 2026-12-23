@@ -19,6 +19,7 @@ import FormTextarea from '~/components/formTextArea'
 import {
   createMenuCategorySchema,
   updateMenuCategorySchema,
+  type TCreateMenuCategorySchema,
   type TUpdateMenuCategorySchema,
 } from '~/validators/menuCategory'
 
@@ -42,9 +43,7 @@ const MasterFormMenuCategoryPage = () => {
 
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false)
 
-  const { data: detailData, isLoading: isLoadingDetail } = useDetailMenuCategory(id ?? '', {
-    enabled: isEdit,
-  })
+  const { data: detailData, isLoading: isLoadingDetail } = useDetailMenuCategory(id ?? '', { enabled: isEdit, })
   const { mutate: createMenuCategory, isPending: isCreating } = useCreateMenuCategory()
   const { mutate: updateMenuCategory, isPending: isUpdating } = useUpdateMenuCategory()
 
@@ -75,26 +74,16 @@ const MasterFormMenuCategoryPage = () => {
   const onConfirmSubmit = () => {
     const data = form.getValues()
 
-    const formData = new FormData()
-    formData.append('name', data.name)
-    formData.append('slug', data.slug)
-    formData.append('isActive', String(data.isActive))
-    formData.append('description', data.description ?? '')
-
-    if (data.image) {
-      formData.append('image', data.image)
-    }
-
     if (isEdit && id) {
       updateMenuCategory(
-        { id, body: formData },
+        { id, body: data },
         {
           onError: handleFieldErrors,
           onSettled: () => setShowConfirmSubmit(false),
         },
       )
     } else {
-      createMenuCategory(formData, {
+      createMenuCategory(data as TCreateMenuCategorySchema, {
         onSuccess: () => form.reset(defaultValues),
         onError: handleFieldErrors,
         onSettled: () => setShowConfirmSubmit(false),
@@ -102,7 +91,6 @@ const MasterFormMenuCategoryPage = () => {
     }
   }
 
-  // Isi form saat mode edit & detail selesai dimuat
   useEffect(() => {
     if (isEdit && detailData) {
       form.reset({
@@ -115,7 +103,6 @@ const MasterFormMenuCategoryPage = () => {
     }
   }, [isEdit, detailData, form])
 
-  // Auto-generate slug dari name
   useEffect(() => {
     form.setValue('slug', slugify(formName ?? ''), { shouldValidate: true })
   }, [formName, form])
