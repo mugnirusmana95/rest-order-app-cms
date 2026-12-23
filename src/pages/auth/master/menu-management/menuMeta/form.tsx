@@ -158,7 +158,7 @@ const FormMenuMetaPage = () => {
         title={isEdit ? 'Edit Menu Meta' : 'Add Menu Meta'}
         subtitle="Menu meta management"
         data={[
-          { title: 'Menu Meta', path: '/master/menu-meta' },
+          { title: 'Menu Meta', path: '/master/menu-management/menu-meta' },
           { title: isEdit ? 'Edit' : 'Add' },
         ]}
       />

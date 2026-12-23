@@ -13,15 +13,15 @@ import { useMenuStore } from '~/stores/menu'
 
 const FILTER_GUARDS = [
   {
-    prefix: '/master/menu-category',
+    prefix: '/master/menu-management/menu-category',
     reset: () => useMenuCategoryStore.getState().clearState(),
   },
   {
-    prefix: '/master/menu-meta',
+    prefix: '/master/menu-management/menu-meta',
     reset: () => useMenuMetaStore.getState().clearState(),
   },
   {
-    prefix: '/master/menu',
+    prefix: '/master/menu-management/menu',
     reset: () => useMenuStore.getState().clearState(),
   }
 ]

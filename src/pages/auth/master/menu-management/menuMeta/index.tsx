@@ -13,32 +13,31 @@ import Button from '~/components/button'
 import Accordion from '~/components/accordion'
 import Table, { type TColumn } from '~/components/table'
 import Badge from '~/components/badge'
-import ImageRender from '~/components/imageRender'
 import ActionButton from '~/components/table/actionButton'
 
 import FormInput from '~/components/formInput'
 import FormSelect from '~/components/formSelect'
 
-import { useMenuStore } from '~/stores/menu'
-import type { TMenu } from '~/features/menu/types'
+import { useMenuMetaStore } from '~/stores/menuMeta'
+import type { TMenuMeta } from '~/features/menuMeta/types'
 import {
-  useGetListMenu,
-  // useDeleteMenu
-} from '~/features/menu/hook'
+  useGetListMenuMeta,
+  // useDeleteMenuMeta
+} from '~/features/menuMeta/hook'
 
-import { type TFilterMenuSchema } from '~/validators/menu'
+import { type TFilterMenuMetaSchema } from '~/validators/menuMeta'
 
-const ListMenuPage = () => {
+const ListMenuMetaPage = () => {
   const navigate = useNavigate()
 
-  const menuData = useMenuStore((s) => s.menu)
-  const setMenuFilter = useMenuStore((s) => s.setFilter)
+  const menuMetaData = useMenuMetaStore((s) => s.menuMeta)
+  const setMenuMetaFilter = useMenuMetaStore((s) => s.setFilter)
 
   const [openFilter, setOpenFilter] = useState<boolean>(false)
 
-  const { isFetching } = useGetListMenu(menuData?.filter)
+  const { isFetching } = useGetListMenuMeta(menuMetaData?.filter)
 
-  const form = useForm<TFilterMenuSchema>({
+  const form = useForm<TFilterMenuMetaSchema>({
     defaultValues: {
       search: '',
       isActive: undefined
@@ -48,8 +47,8 @@ const ListMenuPage = () => {
   const loadingState = useMemo(() => isFetching, [isFetching])
 
   const defaultSort = useMemo(
-    () => menuData.filter?.orderBy ? parseOrderBy(menuData.filter?.orderBy) : [],
-    [menuData.filter]
+    () => menuMetaData.filter?.orderBy ? parseOrderBy(menuMetaData.filter?.orderBy) : [],
+    [menuMetaData.filter]
   )
 
   const onReset = () => {
@@ -57,8 +56,8 @@ const ListMenuPage = () => {
       search: '',
       isActive: undefined
     })
-    setMenuFilter({
-      ...menuData.filter,
+    setMenuMetaFilter({
+      ...menuMetaData.filter,
       page: 1,
       limit: 10,
       search: '',
@@ -67,9 +66,9 @@ const ListMenuPage = () => {
     })
   }
 
-  const onSubmit = (data: TFilterMenuSchema) => {
-    setMenuFilter({
-      ...menuData.filter,
+  const onSubmit = (data: TFilterMenuMetaSchema) => {
+    setMenuMetaFilter({
+      ...menuMetaData.filter,
       page: 1,
       search: data.search,
       isActive: data.isActive
@@ -77,7 +76,7 @@ const ListMenuPage = () => {
   }
 
   const columns = useMemo(() => {
-    const cols: TColumn<TMenu>[] = []
+    const cols: TColumn<TMenuMeta>[] = []
 
     cols.push(
       {
@@ -85,43 +84,36 @@ const ListMenuPage = () => {
         header: 'Name',
         sortable: true,
         value: 'name',
-        customRender: (val) => {
+        width: {
+          value: 25,
+          type: '%'
+        }
+      },
+      {
+        id: 'menuMetaOptions',
+        header: 'Options',
+        sortable: false,
+        value: 'menuMetaOptions',
+        width: {
+          value: 25,
+          type: '%'
+        },
+        customRender: (item) => {
           return (
-            <div className="w-full flex flex-row gap-3">
-              <div className="w-20 h-13"><ImageRender fileId={val?.fileId} /></div>
-              <div className="w-full flex flex-col gap-1">
-                <span className="font-bold">{val.name}</span>
-                <div className="w-fit"><Badge>{val.slug}</Badge></div>
-              </div>
+            <div className="w-full flex flex-wrap gap-3">
+              {item.menuMetaOptions?.map((item, index) => {
+                const additionalPrice = () => {
+                  if (item.additionalPrice > 0) {
+                    return <span>- Rp{formatNumber(item.additionalPrice)}</span>
+                  }
+                  return <></>
+                }
+                return (
+                  <Badge key={`badge-option-${item.id}-${index}`} variant={!item?.isActive ? 'danger' : 'default'} ><div className="whitespace-nowrap">{item.name} {additionalPrice()}</div></Badge>
+                )
+              })}
             </div>
           )
-        }
-      },
-      {
-        id: 'category',
-        header: 'Category',
-        sortable: true,
-        value: 'categoryName',
-        customRender: (item) => {
-          return item?.menuCategory?.name ?? '-'
-        }
-      },
-      {
-        id: 'basePrice',
-        header: 'Base Price',
-        sortable: true,
-        value: 'basePrice',
-        customRender: (item) => {
-          return `Rp${formatNumber(item.basePrice)}`
-        }
-      },
-      {
-        id: 'realPrice',
-        header: 'Real Price',
-        sortable: true,
-        value: 'realPrice',
-        customRender: (item) => {
-          return `Rp${formatNumber(item.realPrice)}`
         }
       },
       {
@@ -153,28 +145,28 @@ const ListMenuPage = () => {
     )
 
     return cols
-  }, [menuData.data])
+  }, [menuMetaData.data])
 
   useEffect(() => {
-    form.setValue('search', menuData?.filter?.search)
-    form.setValue('isActive', menuData?.filter?.isActive)
+    form.setValue('search', menuMetaData?.filter?.search)
+    form.setValue('isActive', menuMetaData?.filter?.isActive)
     setOpenFilter(true)
   }, [])
 
   return (
     <div className="flex w-full flex-col gap-5">
       <Breadcrumb
-        title={'Menu '}
-        subtitle={'Menu  management'}
+        title={'Menu Meta'}
+        subtitle={'Menu meta management'}
         data={
           [
-            { title: 'Menu ' }
+            { title: 'Menu Meta' }
           ]
         }
       />
 
       <div className="w-full flex flex-row justify-end">
-        <Tooltip label="Add New Menu ">
+        <Tooltip label="Add New Menu Meta">
           <Button
             label={(
               <div className="flex flex-row gap-1">
@@ -182,12 +174,12 @@ const ListMenuPage = () => {
               </div>
             )}
             isLoading={loadingState} disabled={loadingState}
-            onClick={() => navigate('/master/menu/create')}
+            onClick={() => navigate('/master/menu-management/menu-meta/create')}
           />
         </Tooltip>
       </div>
 
-      <Accordion title="Filter Menu " open={openFilter} onOpenChange={setOpenFilter}>
+      <Accordion title="Filter Menu Meta" open={openFilter} onOpenChange={setOpenFilter}>
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="w-full flex flex-col gap-3">
             <div className="w-full">
@@ -221,35 +213,35 @@ const ListMenuPage = () => {
 
       <Card>
         <div className="w-full flex flex-col gap-5">
-          <Table<TMenu>
+          <Table<TMenuMeta>
             withIncrement
             isLoading={loadingState}
             columns={columns}
-            data={menuData.data ?? []}
+            data={menuMetaData.data ?? []}
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <ActionButton onClick={() => navigate(`/master/menu/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  <ActionButton onClick={() => navigate(`/master/menu-management/menu-meta/update/${item.id}`)} type="edit" tooltip="Ubah" />
                 </div>
               )
             }}
-            pagination={menuData?.pagination}
+            pagination={menuMetaData?.pagination}
             defaultSort={defaultSort}
             onSortChange={(sort) => {
-              setMenuFilter({
-                ...menuData.filter,
+              setMenuMetaFilter({
+                ...menuMetaData.filter,
                 orderBy: sort?.length > 0 ? formatOrderBy(sort) : undefined
               })
             }}
             onLimitChange={(limit) => {
-              setMenuFilter({
-                ...menuData.filter,
+              setMenuMetaFilter({
+                ...menuMetaData.filter,
                 limit
               })
             }}
             onPageChange={(page) => {
-              setMenuFilter({
-                ...menuData.filter,
+              setMenuMetaFilter({
+                ...menuMetaData.filter,
                 page
               })
             }}
@@ -260,4 +252,4 @@ const ListMenuPage = () => {
   )
 }
 
-export default ListMenuPage
+export default ListMenuMetaPage

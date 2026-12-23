@@ -23,3 +23,17 @@ export const formatNumber = (value: string | number | null | undefined): string 
     maximumFractionDigits: 0,
   }).format(Number(digits))
 }
+
+export const calculatePercent = (
+  maxValue?: number | string | null,
+  minValue?: number | string | null,
+  round = true
+): number => {
+  const base = Number(maxValue ?? 0)
+  const real = Number(minValue ?? 0)
+
+  if (base <= 0 || real >= base) return 0
+
+  const discount = ((base - real) / base) * 100
+  return round ? Math.round(discount) : Number(discount.toFixed(2))
+}

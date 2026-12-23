@@ -174,7 +174,7 @@ const ListMenuCategoryPage = () => {
               </div>
             )}
             isLoading={loadingState} disabled={loadingState}
-            onClick={() => navigate('/master/menu-category/create')}
+            onClick={() => navigate('/master/menu-management/menu-category/create')}
           />
         </Tooltip>
       </div>
@@ -221,7 +221,7 @@ const ListMenuCategoryPage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <ActionButton onClick={() => navigate(`/master/menu-category/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  <ActionButton onClick={() => navigate(`/master/menu-management/menu-category/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   <ActionButton
                     onClick={() => {
                       setSelectedData(item)

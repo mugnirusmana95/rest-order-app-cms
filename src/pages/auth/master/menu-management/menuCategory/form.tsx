@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
-import { FormProvider, useForm, type FieldPath, type Resolver } from 'react-hook-form'
+import { FormProvider, useForm, type FieldPath } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
-import { slugify, formatNumber } from '~/lib/transformer'
+import { slugify } from '~/lib/transformer'
 
 import Card from '~/components/card'
 import Button from '~/components/button'
@@ -12,80 +12,58 @@ import Confirmation from '~/components/confirmation'
 import ImageRender from '~/components/imageRender'
 
 import FormInput from '~/components/formInput'
-import FormSelectMenuCategory from '~/components/formSelectMenuCategory'
-import FormCheckbox from '~/components/formCheckbox'
 import FormFile from '~/components/formFileInput'
+import FormCheckbox from '~/components/formCheckbox'
 import FormTextarea from '~/components/formTextArea'
 
 import {
-  createMenuSchema,
-  updateMenuSchema,
-  type TCreateMenuPayload,
-  type TUpdateMenuSchema,
-  type TUpdateMenuPayload,
-} from '~/validators/menu'
+  createMenuCategorySchema,
+  updateMenuCategorySchema,
+  type TCreateMenuCategorySchema,
+  type TUpdateMenuCategorySchema,
+} from '~/validators/menuCategory'
 
 import {
-  useCreateMenu,
-  useDetailMenu,
-  useUpdateMenu,
-} from '~/features/menu/hook'
+  useCreateMenuCategory,
+  useDetailMenuCategory,
+  useUpdateMenuCategory,
+} from '~/features/menuCategory/hook'
 
-const defaultValues: TUpdateMenuSchema = {
-  categoryId: undefined,
+const defaultValues: TUpdateMenuCategorySchema = {
   name: '',
   slug: '',
-  basePrice: '0',
-  realPrice: '0',
   image: undefined,
-  isActive: true,
+  isActive: false,
+  description: '',
 }
 
-const FormMenuPage = () => {
+const FormMenuCategoryPage = () => {
   const { id } = useParams<{ id: string }>()
   const isEdit = Boolean(id)
 
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false)
 
-  const { data: detailData, isLoading: isLoadingDetail } = useDetailMenu(id ?? '', {
-    enabled: isEdit,
-  })
-  const { mutate: createMenu, isPending: isCreating } = useCreateMenu()
-  const { mutate: updateMenu, isPending: isUpdating } = useUpdateMenu()
+  const { data: detailData, isLoading: isLoadingDetail } = useDetailMenuCategory(id ?? '', { enabled: isEdit, })
+  const { mutate: createMenuCategory, isPending: isCreating } = useCreateMenuCategory()
+  const { mutate: updateMenuCategory, isPending: isUpdating } = useUpdateMenuCategory()
 
   const isSubmitting = isCreating || isUpdating
   const isDisabled = isSubmitting || (isEdit && isLoadingDetail)
 
-  const form = useForm<TUpdateMenuSchema>({
-    mode: 'onSubmit',
-    resolver: zodResolver(
-      isEdit ? updateMenuSchema : createMenuSchema
-    ) as Resolver<TUpdateMenuSchema>,
+  const form = useForm<TUpdateMenuCategorySchema>({
+    mode: 'onChange',
+    resolver: zodResolver(isEdit ? updateMenuCategorySchema : createMenuCategorySchema),
     defaultValues,
   })
 
   const formName = form.watch('name')
   const formIsActive = form.watch('isActive')
 
-  const mapDetailToForm = (detail: NonNullable<typeof detailData>): TUpdateMenuSchema => ({
-    name: detail.name ?? '',
-    slug: detail.slug ?? '',
-    categoryId: detail?.menuCategory ?? undefined,
-    basePrice: detail.basePrice !== undefined && detail.basePrice !== null
-      ? String(detail.basePrice)
-      : '0',
-    realPrice: detail.realPrice !== undefined && detail.realPrice !== null
-      ? String(detail.realPrice)
-      : '0',
-    isActive: Boolean(detail.isActive),
-    description: detail?.description ?? ''
-  })
-
   const handleFieldErrors = (error: any) => {
     const fieldErrors = error?.response?.data?.field?.array
     if (fieldErrors?.length) {
       for (const item of fieldErrors) {
-        const field = item.field as FieldPath<TUpdateMenuSchema>
+        const field = item.field as FieldPath<TUpdateMenuCategorySchema>
         form.setError(field, { type: 'custom', message: item.message })
       }
     }
@@ -93,43 +71,19 @@ const FormMenuPage = () => {
 
   const onSubmit = () => setShowConfirmSubmit(true)
 
-  const onReset = () => {
-    if (isEdit && detailData) {
-      form.reset(mapDetailToForm(detailData))
-    } else {
-      form.reset(defaultValues)
-    }
-  }
-
   const onConfirmSubmit = () => {
     const data = form.getValues()
 
-    const basePayload = {
-      ...data,
-      categoryId: data?.categoryId?.id ?? '',
-      basePrice: Number(String(data.basePrice ?? '0').replace(/\D/g, '')) || 0,
-      realPrice: Number(String(data.realPrice ?? '0').replace(/\D/g, '')) || 0,
-    }
-
     if (isEdit && id) {
-      const payload: TUpdateMenuPayload = basePayload
-
-      updateMenu(
-        { id, body: payload },
+      updateMenuCategory(
+        { id, body: data },
         {
           onError: handleFieldErrors,
           onSettled: () => setShowConfirmSubmit(false),
         },
       )
     } else {
-      if (!basePayload.image) return // guard aman untuk TypeScript
-
-      const payload: TCreateMenuPayload = {
-        ...basePayload,
-        image: basePayload.image,
-      }
-
-      createMenu(payload, {
+      createMenuCategory(data as TCreateMenuCategorySchema, {
         onSuccess: () => form.reset(defaultValues),
         onError: handleFieldErrors,
         onSettled: () => setShowConfirmSubmit(false),
@@ -139,7 +93,13 @@ const FormMenuPage = () => {
 
   useEffect(() => {
     if (isEdit && detailData) {
-      form.reset(mapDetailToForm(detailData))
+      form.reset({
+        name: detailData.name ?? '',
+        slug: detailData.slug ?? '',
+        image: undefined,
+        isActive: Boolean(detailData.isActive),
+        description: detailData.description ?? '',
+      })
     }
   }, [isEdit, detailData, form])
 
@@ -157,10 +117,10 @@ const FormMenuPage = () => {
   return (
     <div className="flex w-full flex-col gap-5">
       <Breadcrumb
-        title={isEdit ? 'Edit Menu ' : 'Add Menu '}
-        subtitle="Menu  management"
+        title={isEdit ? 'Edit Menu Category' : 'Add Menu Category'}
+        subtitle="Menu category management"
         data={[
-          { title: 'Menu ', path: '/master/menu' },
+          { title: 'Menu Category', path: '/master/menu-management/menu-category' },
           { title: isEdit ? 'Edit' : 'Add' },
         ]}
       />
@@ -174,7 +134,7 @@ const FormMenuPage = () => {
                 label="Name"
                 required
                 disabled={isDisabled}
-                placeholder="Sample: Size, Spicy Level, etc..."
+                placeholder="Sample: Food, Drink, Dessert, Bakery, etc..."
               />
             </div>
 
@@ -188,32 +148,7 @@ const FormMenuPage = () => {
               />
             </div>
 
-            <FormSelectMenuCategory name="categoryId" control={form.control} label="Menu Category" clearable />
-
-            <div className="w-full">
-              <FormInput
-                name="basePrice"
-                label="Base Price"
-                required
-                mask={formatNumber}
-                keepMask={false}
-                iconLeft={'Rp'}
-                placeholder="Sample: 25.000"
-              />
-            </div>
-
-            <div className="w-full">
-              <FormInput
-                name="realPrice"
-                label="Real Price"
-                required
-                mask={formatNumber}
-                keepMask={false}
-                iconLeft={'Rp'}
-                placeholder="Must be same with or lower then Base Price"
-              />
-            </div>
-
+            {/* Preview gambar lama saat mode Edit */}
             {isEdit && detailData?.fileId && (
               <div className="flex flex-col gap-1.5">
                 <span className="text-sm font-medium text-theme-text">Current Image</span>
@@ -252,7 +187,17 @@ const FormMenuPage = () => {
                 type="reset"
                 label="Reset"
                 variant="reset"
-                onClick={onReset}
+                onClick={() =>
+                  isEdit && detailData
+                    ? form.reset({
+                      name: detailData.name ?? '',
+                      slug: detailData.slug ?? '',
+                      image: undefined,
+                      isActive: Boolean(detailData.isActive),
+                      description: detailData.description ?? '',
+                    })
+                    : form.reset(defaultValues)
+                }
                 isLoading={isSubmitting}
                 disabled={isDisabled}
               />
@@ -270,7 +215,7 @@ const FormMenuPage = () => {
       <Confirmation
         open={showConfirmSubmit}
         type="question"
-        title={isEdit ? 'Update Menu ' : 'Save Menu '}
+        title={isEdit ? 'Update Menu Category' : 'Save Menu Category'}
         message={isEdit ? 'Update the data now?' : 'Save the data now?'}
         isLoading={isSubmitting}
         onClose={() => setShowConfirmSubmit(false)}
@@ -280,4 +225,4 @@ const FormMenuPage = () => {
   )
 }
 
-export default FormMenuPage
+export default FormMenuCategoryPage

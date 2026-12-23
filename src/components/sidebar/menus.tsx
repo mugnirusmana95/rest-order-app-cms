@@ -29,19 +29,35 @@ export const useListMenu = (): TMenu[] => {
       icon: CiDatabase,
       children: [
         {
-          id: 'menu-category',
-          label: 'Menu Cetegory',
-          path: '/master/menu-category',
-        },
-        {
-          id: 'menu-meta',
-          label: 'Menu Meta',
-          path: '/master/menu-meta',
-        },
-        {
-          id: 'menu',
-          label: 'Menu',
-          path: '/master/menu',
+          id: 'menu-management',
+          label: 'Menu Management',
+          children: [
+            {
+              id: 'menu',
+              label: 'Menu',
+              path: '/master/menu-management/menu',
+            },
+            {
+              id: 'menu-assignment',
+              label: 'Menu Assignment',
+              // path: '/master/menu-management/menu-assignment',
+            },
+            {
+              id: 'menu-category',
+              label: 'Menu Cetegory',
+              path: '/master/menu-management/menu-category',
+            },
+            {
+              id: 'menu-meta',
+              label: 'Menu Meta',
+              path: '/master/menu-management/menu-meta',
+            },
+            {
+              id: 'menu-option',
+              label: 'Menu Meta Options',
+              // path: '/master/menu-management/menu-meta-option',
+            }
+          ]
         }
       ]
     },
