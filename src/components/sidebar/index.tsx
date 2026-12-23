@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useLocation } from 'react-router'
+import { useLocation } from 'react-router'
 import { FaPlus } from 'react-icons/fa6'
 import { IoCloseOutline } from 'react-icons/io5'
 
@@ -22,7 +22,6 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
   const [selectedMenu, setSelectedMenu] = useState<TMenu | null>(null)
 
   const menus = useListMenu()
-  const navigate = useNavigate()
   const location = useLocation()
 
   const sidebarRef = useClickOutside<HTMLDivElement>(
@@ -90,18 +89,9 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [mobileOpen, onCloseMobile])
 
+  // Klik rail hanya membuka/tutup panel sidebar, tidak langsung navigate
   const handleSelectMenu = (menu: TMenu) => {
     setSelectedMenu(menu)
-
-    if (!menu.children?.length) {
-      if (menu.path) {
-        navigate(menu.path)
-        setShowSidebar(false)
-        onCloseMobile?.()
-      }
-      return
-    }
-
     setShowSidebar((prev) => (selectedMenu?.id === menu.id ? !prev : true))
   }
 
@@ -151,8 +141,15 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
       )
     })
 
-  const renderPanelContent = (isMobileDrawer = false) =>
-    selectedMenu && (
+  const renderPanelContent = (isMobileDrawer = false) => {
+    if (!selectedMenu) return null
+
+    // Jika tidak punya children / array kosong, render dirinya sendiri sebagai 1 item menu
+    const panelMenus: TChildMenu[] = selectedMenu.children?.length
+      ? selectedMenu.children
+      : [selectedMenu]
+
+    return (
       <>
         <div className="w-full flex items-center gap-3 pb-4 border-b border-theme-border transition-colors duration-300">
           {selectedMenu.icon && (
@@ -184,23 +181,18 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
           )}
         </div>
 
-        {Boolean(selectedMenu.children?.length) ? (
-          <div className="w-full flex-1 overflow-y-auto overflow-x-hidden pt-4 pr-1 no-scrollbar">
-            <SubMenu
-              menus={selectedMenu.children!}
-              onNavigate={() => {
-                setShowSidebar(false)
-                onCloseMobile?.()
-              }}
-            />
-          </div>
-        ) : (
-          <div className="pt-4 flex items-center justify-center text-center text-xs italic text-content-muted">
-            No Item Available
-          </div>
-        )}
+        <div className="w-full flex-1 overflow-y-auto overflow-x-hidden pt-4 pr-1 no-scrollbar">
+          <SubMenu
+            menus={panelMenus}
+            onNavigate={() => {
+              setShowSidebar(false)
+              onCloseMobile?.()
+            }}
+          />
+        </div>
       </>
     )
+  }
 
   return (
     <>
