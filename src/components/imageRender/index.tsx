@@ -4,7 +4,7 @@ import { LuLoader, LuImageOff, LuRotateCw } from 'react-icons/lu'
 import { useGetFileUrl } from '~/features/file/hook'
 
 export type TImageRenderProps = {
-  fileId: string
+  fileId?: string
   alt?: string
   className?: string
   disablePreview?: boolean
@@ -16,19 +16,31 @@ const ImageRender = ({
   className = '',
   disablePreview = false,
 }: TImageRenderProps) => {
-  const { data: dataFile, isLoading, isFetching, isError, refetch } = useGetFileUrl(fileId)
+  const hasFileId = Boolean(fileId?.trim())
+  const { data: dataFile, isLoading, isFetching, isError, refetch } = useGetFileUrl(
+    hasFileId ? fileId : undefined
+  )
   const [isImgError, setIsImgError] = useState(false)
   const [isImgLoaded, setIsImgLoaded] = useState(false)
   const [hasRetried, setHasRetried] = useState(false)
 
   const fileUrl = dataFile?.url
 
-  // Reset state saat fileId berubah (misal dipakai di dalam list/table yang berganti halaman)
   useEffect(() => {
     setIsImgError(false)
     setIsImgLoaded(false)
     setHasRetried(false)
   }, [fileId])
+
+  if (!hasFileId) {
+    return (
+      <div
+        className={`relative flex h-full w-full items-center justify-center rounded bg-gray-100 text-gray-400 ${className}`}
+      >
+        <LuImageOff className="h-6 w-6" />
+      </div>
+    )
+  }
 
   const handleClick = () => {
     if (!fileUrl || disablePreview) return
@@ -72,7 +84,7 @@ const ImageRender = ({
           onClick={handleReload}
           disabled={isFetching}
           title="Muat ulang gambar"
-          className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-white/80 text-gray-600 shadow-sm transition hover:bg-white hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+          className="absolute right-1 top-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/80 text-gray-600 shadow-sm transition hover:bg-white hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <LuRotateCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
         </button>

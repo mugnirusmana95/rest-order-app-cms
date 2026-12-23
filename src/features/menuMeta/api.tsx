@@ -10,5 +10,5 @@ export const menuMetaApi = {
   create: (body: TCreateMenuMetaPayload) => unwrap(http.post<ApiResponse<TMenuMeta>>(baseEndpoint, body)),
   detail: (id: string) => unwrap(http.get<ApiResponse<TMenuMeta>>(`${baseEndpoint}/${id}`)),
   update: (id: string, body: TUpdateMenuMetaPayload) => unwrap(http.put<ApiResponse<TMenuMeta>>(`${baseEndpoint}/${id}`, body)),
-  // delete: (id: string) => unwrap(http.delete<ApiResponse<TMenuMeta>>(`/${baseEndpoint}/${id}`))
+  // delete: (id: string) => unwrap(http.delete<ApiResponse<TMenuMeta>>(`${baseEndpoint}/${id}`))
 }

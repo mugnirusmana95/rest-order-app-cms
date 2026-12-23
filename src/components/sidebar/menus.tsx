@@ -26,7 +26,6 @@ export const useListMenu = (): TMenu[] => {
     {
       id: 'master',
       label: 'Master',
-      // path: '',
       icon: CiDatabase,
       children: [
         {
@@ -38,6 +37,11 @@ export const useListMenu = (): TMenu[] => {
           id: 'menu-meta',
           label: 'Menu Meta',
           path: '/master/menu-meta',
+        },
+        {
+          id: 'menu',
+          label: 'Menu',
+          path: '/master/menu',
         }
       ]
     },

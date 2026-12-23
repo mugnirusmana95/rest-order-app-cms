@@ -9,6 +9,7 @@ import Header from '~/components/header'
 
 import { useMenuCategoryStore } from '~/stores/menuCategory'
 import { useMenuMetaStore } from '~/stores/menuMeta'
+import { useMenuStore } from '~/stores/menu'
 
 const FILTER_GUARDS = [
   {
@@ -19,6 +20,10 @@ const FILTER_GUARDS = [
     prefix: '/master/menu-meta',
     reset: () => useMenuMetaStore.getState().clearState(),
   },
+  {
+    prefix: '/master/menu',
+    reset: () => useMenuStore.getState().clearState(),
+  }
 ]
 
 const AuthLayout = () => {
