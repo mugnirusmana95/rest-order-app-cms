@@ -12,7 +12,7 @@ import {
 
 import FormInput from '~/components/formInput'
 
-type FormSelectProps<T, V = unknown> = {
+export type FormSelectProps<T, V = unknown> = {
   options?: T[]
   optionPosition?: 'top' | 'bottom'
   name?: string
@@ -31,6 +31,7 @@ type FormSelectProps<T, V = unknown> = {
   clearable?: boolean
   searchable?: boolean
   disabled?: boolean
+  returnFull?: boolean
   inputRef?: Ref<HTMLDivElement>
 }
 
@@ -56,6 +57,7 @@ const BaseSelect = <T, V = unknown>({
   clearable = false,
   searchable = false,
   disabled = false,
+  returnFull = false,
   inputRef,
 }: Omit<FormSelectProps<T, V>, 'name'>) => {
   const [inner, setInner] = useState<V | null>(null)
@@ -90,17 +92,23 @@ const BaseSelect = <T, V = unknown>({
 
   const current = value !== undefined ? value : inner
 
+  const currentVal =
+    current != null && returnFull ? setValue(current as T) : current
+
   const found =
-    current == null
+    currentVal == null
       ? null
-      : (options.find((o) => setValue(o) === current) ?? null)
+      : (options.find((o) => setValue(o) === currentVal) ?? null)
+
   const remembered =
-    current != null &&
+    currentVal != null &&
       selectedItem !== null &&
-      setValue(selectedItem) === current
+      setValue(selectedItem) === currentVal
       ? selectedItem
       : null
-  const selected = found ?? remembered
+
+  const selected =
+    found ?? remembered ?? (returnFull && current != null ? (current as T) : null)
 
   const keyword = searchValue.trim().toLowerCase()
   const filtered =
@@ -174,10 +182,10 @@ const BaseSelect = <T, V = unknown>({
   }, [searchValue, open, debounceMs])
 
   const handleSelect = (item: T) => {
-    const v = setValue(item)
-    setInner(v)
+    const out = (returnFull ? item : setValue(item)) as V
+    setInner(out)
     setSelectedItem(item)
-    onChange?.(v, item)
+    onChange?.(out, item)
     close()
   }
 
@@ -236,7 +244,7 @@ const BaseSelect = <T, V = unknown>({
             <span
               role="button"
               aria-label="Clear"
-              className="flex w-7 shrink-0 items-center justify-center text-theme-text-secondary hover:text-danger transition-colors duration-300"
+              className="flex w-7 shrink-0 items-center justify-center text-theme-text-secondary transition-colors duration-300 hover:text-danger"
               onClick={handleClear}
             >
               <IoCloseOutline />
@@ -285,7 +293,8 @@ const BaseSelect = <T, V = unknown>({
                 {filtered.length > 0 ? (
                   filtered.map((item, i) => {
                     const isDisabled = setDisabled(item)
-                    const isSelected = item === selected
+                    const isSelected =
+                      selected !== null && setValue(item) === setValue(selected)
 
                     return (
                       <div
@@ -297,7 +306,7 @@ const BaseSelect = <T, V = unknown>({
                           ? 'cursor-not-allowed select-none border-theme-border-subtle bg-theme-hover text-theme-text-muted opacity-60'
                           : isSelected
                             ? 'cursor-pointer border-theme-accent bg-theme-accent-soft font-medium text-theme-accent'
-                            : 'cursor-pointer bg-theme-surface border-theme-border-subtle text-theme-text hover:border-theme-accent hover:bg-theme-hover'
+                            : 'cursor-pointer border-theme-border-subtle bg-theme-surface text-theme-text hover:border-theme-accent hover:bg-theme-hover'
                           }`}
                         onClick={() => {
                           if (!isDisabled) handleSelect(item)
@@ -326,12 +335,13 @@ const BaseSelect = <T, V = unknown>({
 function FormSelect<T, V = unknown>({
   name,
   error,
+  onChange,
   ...props
 }: FormSelectProps<T, V>) {
   const form = useFormContext() as UseFormReturn | null
 
   if (!form || !name) {
-    return <BaseSelect<T, V> {...props} error={error} />
+    return <BaseSelect<T, V> {...props} onChange={onChange} error={error} />
   }
 
   return (
@@ -344,13 +354,22 @@ function FormSelect<T, V = unknown>({
             {...props}
             inputRef={field.ref}
             value={(field.value ?? null) as V | null}
-            onChange={(v) => field.onChange(v)}
+            onChange={(v, item) => {
+              field.onChange(v)
+              onChange?.(v, item)
+            }}
             error={fieldState.error?.message ?? error}
           />
         )
       }}
     />
   )
+}
+
+export function FormSelectFull<T>(
+  props: Omit<FormSelectProps<T, T>, 'returnFull'>
+) {
+  return <FormSelect<T, T> {...props} returnFull />
 }
 
 export default FormSelect

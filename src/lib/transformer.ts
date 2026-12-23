@@ -12,8 +12,14 @@ export const slugify = (text: string): string => {
     .replace(/^-+|-+$/g, '')
 }
 
-export const formatNumber = (value: string) => {
-  const digits = value.replace(/\D/g, '')
+export const formatNumber = (value: string | number | null | undefined): string => {
+  if (value === null || value === undefined || value === '') return ''
+
+  const digits = String(value).replace(/\D/g, '')
   if (!digits) return ''
-  return new Intl.NumberFormat('id-ID').format(Number(digits))
+
+  return new Intl.NumberFormat('id-ID', {
+    style: 'decimal', // memastikan murni angka, bukan currency
+    maximumFractionDigits: 0,
+  }).format(Number(digits))
 }

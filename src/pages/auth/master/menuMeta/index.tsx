@@ -4,6 +4,7 @@ import { useForm, FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 
 import { formatOrderBy, parseOrderBy } from '~/lib/parseOrderBy'
+import { formatNumber } from '~/lib/transformer'
 
 import Card from '~/components/card'
 import Breadcrumb from '~/components/breadcrumb'
@@ -101,8 +102,14 @@ const ListMenuMetaPage = () => {
           return (
             <div className="w-full flex flex-wrap gap-3">
               {item.menuMetaOptions?.map((item, index) => {
+                const additionalPrice = () => {
+                  if (item.additionalPrice > 0) {
+                    return <span>- Rp{formatNumber(item.additionalPrice)}</span>
+                  }
+                  return <></>
+                }
                 return (
-                  <Badge key={`badge-option-${item.id}-${index}`} ><div className="whitespace-nowrap">{item.name}</div></Badge>
+                  <Badge key={`badge-option-${item.id}-${index}`} variant={!item?.isActive ? 'danger' : 'default'} ><div className="whitespace-nowrap">{item.name} {additionalPrice()}</div></Badge>
                 )
               })}
             </div>

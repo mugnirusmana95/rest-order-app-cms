@@ -85,15 +85,15 @@ const getValue = (row: any, path: string) =>
 
 const cell =
   'flex flex-col items-start gap-3 px-4 py-2 border-b border-theme-border last:border-b-0 transition-colors duration-300 ' +
-  'lg:table-cell lg:border lg:border-theme-border lg:last:border-b lg:whitespace-nowrap lg:align-middle'
+  'lg:table-cell lg:border lg:border-theme-border lg:last:border-b lg:whitespace-nowrap lg:align-top'
 
 const cellRow =
   'flex flex-row items-center gap-3 px-4 py-2 border-b border-theme-border last:border-b-0 transition-colors duration-300 ' +
-  'lg:table-cell lg:border lg:border-theme-border lg:last:border-b lg:whitespace-nowrap lg:align-middle'
+  'lg:table-cell lg:border lg:border-theme-border lg:last:border-b lg:whitespace-nowrap lg:align-top'
 
 const cellRowEnd =
   'flex flex-row items-end gap-3 px-4 py-2 border-b border-theme-border last:border-b-0 transition-colors duration-300 ' +
-  'lg:table-cell lg:border lg:border-theme-border lg:last:border-b lg:whitespace-nowrap lg:align-middle'
+  'lg:table-cell lg:border lg:border-theme-border lg:last:border-b lg:whitespace-nowrap lg:align-top'
 
 const SortIcon = ({ value, order }: TSortIconProps) => (
   <span className="flex items-center gap-1.5 shrink-0">

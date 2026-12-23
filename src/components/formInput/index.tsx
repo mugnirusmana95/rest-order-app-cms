@@ -10,11 +10,8 @@ type FormInputProps = Omit<ComponentProps<'input'>, 'name'> & {
   name?: string
   label?: string
   error?: string
-  /** Fungsi untuk memformat tampilan di input (contoh: NPWP, formatNumber) */
   mask?: (value: string) => string
-  /** Fungsi opsional untuk membersihkan mask. Default: hapus selain angka (\D) */
   unmask?: (value: string) => string
-  /** true: value di form ikut di-mask | false: value di form bersih (default) */
   keepMask?: boolean
 }
 

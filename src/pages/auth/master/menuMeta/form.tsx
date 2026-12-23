@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { FormProvider, useForm, useFieldArray, type FieldPath } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { MdOutlineDragIndicator } from "react-icons/md"
 
 import { formatNumber } from '~/lib/transformer'
 
@@ -214,16 +215,15 @@ const FormMenuMetaPage = () => {
                     >
                       {({ attributes, listeners }) => (
                         <div className="w-full flex flex-row gap-3 items-start border border-theme-border rounded p-5 bg-theme-surface">
-                          {/* Drag Handle */}
                           <button
                             type="button"
                             {...attributes}
                             {...listeners}
                             disabled={isDisabled}
                             title="Drag to reorder"
-                            className="mt-6 cursor-grab active:cursor-grabbing select-none rounded p-1 text-theme-text-secondary hover:text-theme-text disabled:cursor-not-allowed disabled:opacity-40"
+                            className="mt-6 touch-none cursor-grab active:cursor-grabbing select-none rounded p-1 text-theme-text-secondary hover:text-theme-text disabled:cursor-not-allowed disabled:opacity-40"
                           >
-                            ⋮⋮
+                            <MdOutlineDragIndicator />
                           </button>
 
                           <div className="w-full flex flex-col gap-5">
@@ -258,6 +258,7 @@ const FormMenuMetaPage = () => {
                                 disabled={isDisabled}
                                 mask={formatNumber}
                                 keepMask={false}
+                                iconLeft={'Rp'}
                                 placeholder="Sample: 1.000, 2.000, 5.000, etc..."
                               />
                             </div>
