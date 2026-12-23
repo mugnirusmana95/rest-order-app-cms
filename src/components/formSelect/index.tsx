@@ -23,6 +23,9 @@ export type FormSelectProps<T, V = unknown> = {
   value?: V | null
   onChange?: (value: V | null, item: T | null) => void
   onSearch?: (value: string) => void
+  onEndScroll?: () => void
+  hasMore?: boolean
+  scrollThreshold?: number
   debounceMs?: number
   loading?: boolean
   setLabel?: (item: T) => string | number
@@ -31,7 +34,7 @@ export type FormSelectProps<T, V = unknown> = {
   clearable?: boolean
   searchable?: boolean
   disabled?: boolean
-  returnFull?: boolean
+  returnObject?: boolean
   inputRef?: Ref<HTMLDivElement>
 }
 
@@ -49,6 +52,9 @@ const BaseSelect = <T, V = unknown>({
   value,
   onChange,
   onSearch,
+  onEndScroll,
+  hasMore = true,
+  scrollThreshold = 24,
   debounceMs = 500,
   loading = false,
   setLabel = defaultLabel,
@@ -57,7 +63,7 @@ const BaseSelect = <T, V = unknown>({
   clearable = false,
   searchable = false,
   disabled = false,
-  returnFull = false,
+  returnObject = false,
   inputRef,
 }: Omit<FormSelectProps<T, V>, 'name'>) => {
   const [inner, setInner] = useState<V | null>(null)
@@ -93,7 +99,7 @@ const BaseSelect = <T, V = unknown>({
   const current = value !== undefined ? value : inner
 
   const currentVal =
-    current != null && returnFull ? setValue(current as T) : current
+    current != null && returnObject ? setValue(current as T) : current
 
   const found =
     currentVal == null
@@ -108,7 +114,7 @@ const BaseSelect = <T, V = unknown>({
       : null
 
   const selected =
-    found ?? remembered ?? (returnFull && current != null ? (current as T) : null)
+    found ?? remembered ?? (returnObject && current != null ? (current as T) : null)
 
   const keyword = searchValue.trim().toLowerCase()
   const filtered =
@@ -182,7 +188,7 @@ const BaseSelect = <T, V = unknown>({
   }, [searchValue, open, debounceMs])
 
   const handleSelect = (item: T) => {
-    const out = (returnFull ? item : setValue(item)) as V
+    const out = (returnObject ? item : setValue(item)) as V
     setInner(out)
     setSelectedItem(item)
     onChange?.(out, item)
@@ -194,6 +200,17 @@ const BaseSelect = <T, V = unknown>({
     setInner(null)
     setSelectedItem(null)
     onChange?.(null, null)
+  }
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    if (!onEndScroll || loading || !hasMore) return
+
+    const { scrollTop, clientHeight, scrollHeight } = e.currentTarget
+    const isNearBottom = scrollTop + clientHeight >= scrollHeight - scrollThreshold
+
+    if (isNearBottom) {
+      onEndScroll()
+    }
   }
 
   return (
@@ -287,35 +304,44 @@ const BaseSelect = <T, V = unknown>({
               <div
                 ref={listRef}
                 role="listbox"
+                onScroll={handleScroll}
                 className={`no-scrollbar relative flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto ${loading ? 'opacity-60' : ''
                   }`}
               >
                 {filtered.length > 0 ? (
-                  filtered.map((item, i) => {
-                    const isDisabled = setDisabled(item)
-                    const isSelected =
-                      selected !== null && setValue(item) === setValue(selected)
+                  <>
+                    {filtered.map((item, i) => {
+                      const isDisabled = setDisabled(item)
+                      const isSelected =
+                        selected !== null && setValue(item) === setValue(selected)
 
-                    return (
-                      <div
-                        key={`${String(setValue(item))}-${i}`}
-                        ref={isSelected ? selectedRef : undefined}
-                        role="option"
-                        aria-selected={isSelected}
-                        className={`rounded border p-2 transition-colors duration-300 ${isDisabled
-                          ? 'cursor-not-allowed select-none border-theme-border-subtle bg-theme-hover text-theme-text-muted opacity-60'
-                          : isSelected
-                            ? 'cursor-pointer border-theme-accent bg-theme-accent-soft font-medium text-theme-accent'
-                            : 'cursor-pointer border-theme-border-subtle bg-theme-surface text-theme-text hover:border-theme-accent hover:bg-theme-hover'
-                          }`}
-                        onClick={() => {
-                          if (!isDisabled) handleSelect(item)
-                        }}
-                      >
-                        {setLabel(item)}
-                      </div>
-                    )
-                  })
+                      return (
+                        <div
+                          key={`${String(setValue(item))}-${i}`}
+                          ref={isSelected ? selectedRef : undefined}
+                          role="option"
+                          aria-selected={isSelected}
+                          className={`rounded border p-2 transition-colors duration-300 ${isDisabled
+                            ? 'cursor-not-allowed select-none border-theme-border-subtle bg-theme-hover text-theme-text-muted opacity-60'
+                            : isSelected
+                              ? 'cursor-pointer border-theme-accent bg-theme-accent-soft font-medium text-theme-accent'
+                              : 'cursor-pointer border-theme-border-subtle bg-theme-surface text-theme-text hover:border-theme-accent hover:bg-theme-hover'
+                            }`}
+                          onClick={() => {
+                            if (!isDisabled) handleSelect(item)
+                          }}
+                        >
+                          {setLabel(item)}
+                        </div>
+                      )
+                    })}
+
+                    {loading && (
+                      <span className="flex w-full items-center justify-center py-2 text-xs italic text-theme-text-muted transition-colors duration-300">
+                        Loading more...
+                      </span>
+                    )}
+                  </>
                 ) : (
                   <span className="flex w-full items-center justify-center py-2 text-xs italic text-theme-text-muted transition-colors duration-300">
                     {loading ? 'Loading...' : 'No Option Available'}
@@ -367,9 +393,9 @@ function FormSelect<T, V = unknown>({
 }
 
 export function FormSelectFull<T>(
-  props: Omit<FormSelectProps<T, T>, 'returnFull'>
+  props: Omit<FormSelectProps<T, T>, 'returnObject'>
 ) {
-  return <FormSelect<T, T> {...props} returnFull />
+  return <FormSelect<T, T> {...props} returnObject />
 }
 
 export default FormSelect
