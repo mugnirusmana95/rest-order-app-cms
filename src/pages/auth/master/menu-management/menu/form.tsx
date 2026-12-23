@@ -262,7 +262,7 @@ const FormMenuPage = () => {
               <FormTextarea
                 name="description"
                 label="Description"
-                placeholder="Describe about the category name (optional)"
+                placeholder="Describe about the menu (optional)"
                 disabled={isDisabled}
               />
             </div>

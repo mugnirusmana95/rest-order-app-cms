@@ -83,11 +83,10 @@ const ActionButton = ({
   const isDisabled = disabled || isLoading
 
   return (
-    <Tooltip key={config.label} label={tooltip ?? config.label} placement="top">
+    <Tooltip key={config.label} label={tooltip ?? config.label} placement="left">
       <button
         {...props}
         type="button"
-        title={tooltip ?? config.label}
         disabled={isDisabled}
         className={`
         flex h-8 w-8 shrink-0 items-center justify-center
