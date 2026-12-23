@@ -1,18 +1,18 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { defaultPagination } from '~/lib/api-types'
 import { useMenuStore } from '~/stores/menu'
 import { menuApi } from '~/features/menu/api'
-import type { TFilterMenuSchema, TCreateMenuPayload, TUpdateMenuPayload } from '~/validators/menu'
+import type { TFilterMenuPayload, TCreateMenuPayload, TUpdateMenuPayload } from '~/validators/menu'
 
-export const useGetListMenu = (params: TFilterMenuSchema) => {
+export const useGetListMenu = (params: TFilterMenuPayload) => {
   const setPagination = useMenuStore((s) => s.setPagination)
   const setData = useMenuStore((s) => s.setData)
 
   const query = useQuery({
-    queryKey: ['get-list-menu-', params],
+    queryKey: ['get-list-menu', params],
     queryFn: async () => {
       const response = await menuApi.list(params)
       return response?.data
@@ -35,7 +35,7 @@ export const useDetailMenu = (
   options?: { enabled?: boolean },
 ) => {
   return useQuery({
-    queryKey: ['get-detail-menu-', id],
+    queryKey: ['get-detail-menu', id],
     queryFn: async () => {
       const response = await menuApi.detail(id)
       return response?.data
@@ -49,13 +49,13 @@ export const useCreateMenu = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationKey: ['create-menu-'],
+    mutationKey: ['create-menu'],
     mutationFn: (body: TCreateMenuPayload) => menuApi.create(body),
     onSuccess: (response) => {
       toast.success(response.message)
 
       queryClient.invalidateQueries({
-        queryKey: ['get-list-menu-'],
+        queryKey: ['get-list-menu'],
       })
     },
   })
@@ -65,17 +65,17 @@ export const useUpdateMenu = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationKey: ['update-menu-'],
+    mutationKey: ['update-menu'],
     mutationFn: (data: { id: string; body: TUpdateMenuPayload }) =>
       menuApi.update(data.id, data.body),
     onSuccess: (response, variables) => {
       toast.success(response.message)
 
       queryClient.invalidateQueries({
-        queryKey: ['get-list-menu-'],
+        queryKey: ['get-list-menu'],
       })
       queryClient.invalidateQueries({
-        queryKey: ['get-detail-menu-', variables.id],
+        queryKey: ['get-detail-menu', variables.id],
       })
     },
   })
@@ -86,7 +86,7 @@ export const useDeleteMenu = () => {
   const setFilter = useMenuStore((s) => s.setFilter)
 
   return useMutation({
-    mutationKey: ['delete-menu-'],
+    mutationKey: ['delete-menu'],
     mutationFn: (id: string) => menuApi.delete(id),
     onSuccess: (response) => {
       toast.success(response.message)
@@ -100,14 +100,26 @@ export const useDeleteMenu = () => {
           page: currentPage - 1,
         })
         queryClient.invalidateQueries({
-          queryKey: ['get-list-menu-'],
+          queryKey: ['get-list-menu'],
           refetchType: 'none',
         })
       } else {
         queryClient.invalidateQueries({
-          queryKey: ['get-list-menu-'],
+          queryKey: ['get-list-menu'],
         })
       }
     },
   })
+}
+
+export const useMenuFilterFormatted = () => {
+  const filter = useMenuStore((s) => s.menu.filter)
+
+  return useMemo(
+    () => ({
+      ...filter,
+      menuCategoryId: filter?.menuCategoryId?.id ?? undefined,
+    }),
+    [filter]
+  )
 }

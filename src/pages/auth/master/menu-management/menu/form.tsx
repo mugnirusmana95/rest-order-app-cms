@@ -12,6 +12,7 @@ import Confirmation from '~/components/confirmation'
 import ImageRender from '~/components/imageRender'
 
 import FormInput from '~/components/formInput'
+import FormSlider from '~/components/formSlider'
 import FormSelectMenuCategory from '~/components/formSelectMenuCategory'
 import FormCheckbox from '~/components/formCheckbox'
 import FormFile from '~/components/formFileInput'
@@ -71,9 +72,14 @@ const FormMenuPage = () => {
 
   const discount = useMemo(() => {
     const disc = calculatePercent(formBasePrice, formRealPrice)
-    if (disc > 0) return `( Discount: ${disc}% )`
-    return ''
+    if (disc > 0 && Number(formRealPrice) > 0) return `( Discount: ${disc}% )`
+    if (disc === 100) return `( Free )`
+    return '( No Discount )'
   }, [formBasePrice, formRealPrice])
+
+  const numericBasePrice = useMemo(() => {
+    return Number(String(formBasePrice ?? '0').replace(/\D/g, '')) || 0
+  }, [formBasePrice])
 
   const mapDetailToForm = (detail: NonNullable<typeof detailData>): TUpdateMenuSchema => ({
     name: detail.name ?? '',
@@ -205,23 +211,26 @@ const FormMenuPage = () => {
                 required
                 mask={formatNumber}
                 keepMask={false}
+                disabled={isDisabled}
                 iconLeft={'Rp'}
                 placeholder="Sample: 25.000"
                 onChange={(e) => {
-                  form.setValue('realPrice', e.target.value)
+                  const raw = e.target.value.replace(/\D/g, '')
+                  form.setValue('realPrice', raw || '0', { shouldValidate: true })
                 }}
               />
             </div>
 
             <div className="w-full">
-              <FormInput
+              <FormSlider
                 name="realPrice"
                 label="Real Price"
-                required
-                mask={formatNumber}
-                keepMask={false}
-                iconLeft={'Rp'}
-                placeholder="Must be same with or lower then Base Price"
+                max={numericBasePrice}
+                min={0}
+                step={500}
+                badge="Rp"
+                formatValue={(val) => formatNumber(val)}
+                disabled={isDisabled || numericBasePrice === 0}
               />
             </div>
 

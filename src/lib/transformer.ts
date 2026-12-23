@@ -27,7 +27,7 @@ export const formatNumber = (value: string | number | null | undefined): string 
 export const calculatePercent = (
   maxValue?: number | string | null,
   minValue?: number | string | null,
-  round = true
+  round = false
 ): number => {
   const base = Number(maxValue ?? 0)
   const real = Number(minValue ?? 0)

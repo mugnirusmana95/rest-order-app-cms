@@ -47,6 +47,10 @@ export const filterMenuSchema = z.object({
     z.number('Limit must be a number')
   ).nullable().optional(),
   search: z.string().nullable().optional(),
+  menuCategoryId: z.object({
+    id: z.string().nullable().optional(),
+    name: z.string().nullable().optional()
+  }).optional().nullable(),
   isActive: z.preprocess(
     (val) => (typeof val === 'boolean' ? val : val === 'true' ? true : val === 'false' ? false : undefined),
     z.boolean('Status satus must be a boolean')
@@ -87,6 +91,9 @@ export const updateMenuSchema = z
   .superRefine(validateRealPrice)
 
 export type TFilterMenuSchema = z.infer<typeof filterMenuSchema>
+export type TFilterMenuPayload = Omit<TFilterMenuSchema, 'menuCategoryId'> & {
+  menuCategoryId?: string
+}
 export type TCreateMenuSchema = z.infer<typeof createMenuSchema>
 export type TCreateMenuPayload = Omit<TCreateMenuSchema, 'basePrice' | 'realPrice' | 'categoryId'> & {
   categoryId?: string

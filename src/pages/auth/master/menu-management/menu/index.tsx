@@ -18,10 +18,12 @@ import ActionButton from '~/components/table/actionButton'
 
 import FormInput from '~/components/formInput'
 import FormSelect from '~/components/formSelect'
+import FormSelectMenuCategory from '~/components/formSelectMenuCategory'
 
 import { useMenuStore } from '~/stores/menu'
 import type { TMenu } from '~/features/menu/types'
 import {
+  useMenuFilterFormatted,
   useGetListMenu,
   // useDeleteMenu
 } from '~/features/menu/hook'
@@ -32,15 +34,17 @@ const ListMenuPage = () => {
   const navigate = useNavigate()
 
   const menuData = useMenuStore((s) => s.menu)
+  const filterFormatted = useMenuFilterFormatted()
   const setMenuFilter = useMenuStore((s) => s.setFilter)
 
   const [openFilter, setOpenFilter] = useState<boolean>(false)
 
-  const { isFetching } = useGetListMenu(menuData?.filter)
+  const { isFetching } = useGetListMenu(filterFormatted)
 
   const form = useForm<TFilterMenuSchema>({
     defaultValues: {
       search: '',
+      menuCategoryId: undefined,
       isActive: undefined
     }
   })
@@ -55,6 +59,7 @@ const ListMenuPage = () => {
   const onReset = () => {
     form.reset({
       search: '',
+      menuCategoryId: undefined,
       isActive: undefined
     })
     setMenuFilter({
@@ -62,6 +67,7 @@ const ListMenuPage = () => {
       page: 1,
       limit: 10,
       search: '',
+      menuCategoryId: undefined,
       isActive: undefined,
       orderBy: undefined
     })
@@ -72,6 +78,7 @@ const ListMenuPage = () => {
       ...menuData.filter,
       page: 1,
       search: data.search,
+      menuCategoryId: data.menuCategoryId,
       isActive: data.isActive
     })
   }
@@ -85,6 +92,10 @@ const ListMenuPage = () => {
         header: 'Name',
         sortable: true,
         value: 'name',
+        width: {
+          value: 20,
+          type: '%'
+        },
         customRender: (val) => {
           return (
             <div className="w-full flex flex-row gap-3">
@@ -160,6 +171,7 @@ const ListMenuPage = () => {
 
   useEffect(() => {
     form.setValue('search', menuData?.filter?.search)
+    form.setValue('menuCategoryId', menuData?.filter?.menuCategoryId)
     form.setValue('isActive', menuData?.filter?.isActive)
     setOpenFilter(true)
   }, [])
@@ -211,6 +223,14 @@ const ListMenuPage = () => {
                 { value: true, label: 'Active' },
                 { value: false, label: 'Inactive' },
               ]}
+            />
+
+            <FormSelectMenuCategory
+              name="menuCategoryId"
+              label="Menu Category"
+              disabled={loadingState}
+              control={form.control}
+              clearable
             />
 
             <div className="w-full flex flex-row gap-3 justify-end">

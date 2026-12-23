@@ -6,6 +6,10 @@ type TFilter = {
   page?: number | null
   limit?: number | null
   search?: string | null
+  menuCategoryId?: {
+    id?: string | null
+    name?: string | null
+  } | null
   isActive?: boolean | null,
   orderBy?: string
 }

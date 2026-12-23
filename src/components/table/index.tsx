@@ -29,6 +29,7 @@ type TCell = {
   sortValue?: 'ASC' | 'DESC'
   sortOrder?: number
   onSort?: () => void
+  className?: string
   children: React.ReactNode
 }
 
@@ -85,15 +86,26 @@ const getValue = (row: any, path: string) =>
 
 const cell =
   'flex flex-col items-start gap-3 px-4 py-2 border-b border-theme-border last:border-b-0 transition-colors duration-300 ' +
-  'lg:table-cell lg:border lg:border-theme-border lg:last:border-b lg:whitespace-nowrap lg:align-top'
+  'lg:table-cell lg:border-b lg:last:border-b lg:border-r lg:border-theme-border lg:last:border-r-0 lg:whitespace-nowrap lg:align-top'
 
 const cellRow =
   'flex flex-row items-center gap-3 px-4 py-2 border-b border-theme-border last:border-b-0 transition-colors duration-300 ' +
-  'lg:table-cell lg:border lg:border-theme-border lg:last:border-b lg:whitespace-nowrap lg:align-top'
+  'lg:table-cell lg:border-b lg:last:border-b lg:border-r lg:border-theme-border lg:last:border-r-0 lg:whitespace-nowrap lg:align-top'
 
 const cellRowEnd =
   'flex flex-row items-end gap-3 px-4 py-2 border-b border-theme-border last:border-b-0 transition-colors duration-300 ' +
-  'lg:table-cell lg:border lg:border-theme-border lg:last:border-b lg:whitespace-nowrap lg:align-top'
+  'lg:table-cell lg:border-b lg:last:border-b lg:border-r lg:border-theme-border lg:last:border-r-0 lg:whitespace-nowrap lg:align-top'
+
+// Garis kiri (border-l) dan bawah (border-b) dibuat lewat shadow inset agar tidak pernah hilang saat sticky
+const stickyActionHeader =
+  'lg:sticky lg:right-0 lg:z-20 lg:bg-theme-main-invert dark:lg:bg-theme-secondary ' +
+  'lg:border-l lg:border-b lg:border-r-0 lg:border-theme-border ' +
+  'lg:shadow-[inset_1px_0_0_0_var(--color-theme-border),inset_0_-1px_0_0_var(--color-theme-border),-4px_0_8px_-4px_rgba(0,0,0,0.2)]'
+
+const stickyActionCell =
+  'lg:sticky lg:right-0 lg:z-10 lg:bg-theme-surface lg:group-hover:bg-theme-hover ' +
+  'lg:border-l lg:border-b lg:border-r-0 lg:border-theme-border ' +
+  'lg:shadow-[inset_1px_0_0_0_var(--color-theme-border),inset_0_-1px_0_0_var(--color-theme-border),-4px_0_8px_-4px_rgba(0,0,0,0.2)]'
 
 const SortIcon = ({ value, order }: TSortIconProps) => (
   <span className="flex items-center gap-1.5 shrink-0">
@@ -288,7 +300,7 @@ const Table = <T extends Record<string, any>>({
         {renderHeaderData()}
 
         {actionColumn && (
-          <div className={`${cellRowEnd} lg:w-px`}>
+          <div className={`${cellRowEnd} lg:w-px ${stickyActionHeader}`}>
             <div className="w-full flex items-center justify-center">
               {actionHeader}
             </div>
@@ -302,7 +314,7 @@ const Table = <T extends Record<string, any>>({
     data.map((row, index) => (
       <div
         key={`table-${index}`}
-        className="flex flex-col overflow-hidden rounded-lg border border-theme-border bg-theme-surface text-theme-text hover:bg-theme-hover transition-colors duration-300 lg:table-row lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:hover:bg-theme-hover"
+        className="group flex flex-col overflow-hidden rounded-lg border border-theme-border bg-theme-surface text-theme-text hover:bg-theme-hover transition-colors duration-300 lg:table-row lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:hover:bg-theme-hover"
       >
         {withIncrement && (
           <Cell label="No" width="1px">
@@ -349,7 +361,7 @@ const Table = <T extends Record<string, any>>({
         })}
 
         {actionColumn && (
-          <Cell width="1px">
+          <Cell width="1px" className={stickyActionCell}>
             <div className="w-fit flex flex-row flex-wrap lg:flex-nowrap justify-end gap-1">
               {actionColumn(row, index)}
             </div>
@@ -447,11 +459,11 @@ const Table = <T extends Record<string, any>>({
     sortValue,
     sortOrder,
     onSort,
+    className = '',
     children,
   }: TCell) => (
     <div
-      className={`${!label || label === 'Select' || label === 'No' ? cellRow : cell} ${label ? 'justify-between' : 'justify-end'} ${width ? 'lg:w-(--col-w)' : ''
-        }`}
+      className={`${!label || label === 'Select' || label === 'No' ? cellRow : cell} ${label ? 'justify-between' : 'justify-end'} ${width ? 'lg:w-(--col-w)' : ''} ${className}`}
       style={width ? ({ '--col-w': width } as React.CSSProperties) : undefined}
     >
       {label && (
@@ -478,9 +490,9 @@ const Table = <T extends Record<string, any>>({
 
   return (
     <div className={`w-full max-w-full relative ${disabled ? 'pointer-events-none' : ''}`}>
-      <div className="overflow-x-auto no-scrollbar">
+      <div className="overflow-x-auto no-scrollbar lg:border lg:border-theme-border lg:rounded-lg">
         <div
-          className={`grid grid-cols-1 gap-3 ${gridCols} lg:table lg:w-full lg:border-collapse lg:border lg:border-theme-border transition-colors duration-300`}
+          className={`grid grid-cols-1 gap-3 ${gridCols} lg:table lg:w-full lg:border-separate lg:border-spacing-0 transition-colors duration-300`}
         >
           <div className="hidden lg:table-header-group bg-theme-main-invert dark:bg-theme-secondary text-theme-text-invert dark:text-theme-text font-semibold transition-colors duration-300">
             {renderHeader()}
@@ -507,7 +519,7 @@ const Table = <T extends Record<string, any>>({
       {renderPagination()}
 
       {isLoading && (
-        <div className="w-full h-full absolute top-0 left-0 rounded-lg backdrop-blur-sm bg-theme-surface/50 flex flex-row gap-2 items-center justify-center text-theme-text transition-colors duration-300">
+        <div className="w-full h-full absolute top-0 left-0 z-30 rounded-lg backdrop-blur-sm bg-theme-surface/50 flex flex-row gap-2 items-center justify-center text-theme-text transition-colors duration-300">
           <IoReloadOutline className="animate-spin" />
           <span>{loadingText ?? 'Loading...'}</span>
         </div>
