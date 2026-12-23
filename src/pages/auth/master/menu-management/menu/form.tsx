@@ -57,7 +57,7 @@ const FormMenuPage = () => {
   const isDisabled = isSubmitting || (isEdit && isLoadingDetail)
 
   const form = useForm<TUpdateMenuSchema>({
-    mode: 'onSubmit',
+    mode: 'onChange',
     resolver: zodResolver(
       isEdit ? updateMenuSchema : createMenuSchema
     ) as Resolver<TUpdateMenuSchema>,
@@ -207,6 +207,9 @@ const FormMenuPage = () => {
                 keepMask={false}
                 iconLeft={'Rp'}
                 placeholder="Sample: 25.000"
+                onChange={(e) => {
+                  form.setValue('realPrice', e.target.value)
+                }}
               />
             </div>
 
