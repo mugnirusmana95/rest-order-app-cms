@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { FormProvider, useForm, useFieldArray, type FieldPath } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { MdOutlineDragIndicator } from "react-icons/md"
+import { FaRegTrashAlt } from 'react-icons/fa'
+import { MdOutlineDragIndicator } from 'react-icons/md'
 
 import { formatNumber } from '~/lib/transformer'
 
@@ -67,7 +68,7 @@ const FormMenuMetaPage = () => {
   const { fields: optionList, append, remove, move } = useFieldArray({
     control: form.control,
     name: 'options',
-    keyName: 'fieldKey', // supaya `item.id` tidak tertimpa id internal React Hook Form
+    keyName: 'fieldKey',
   })
 
   const formIsActive = form.watch('isActive')
@@ -165,69 +166,109 @@ const FormMenuMetaPage = () => {
 
       <Card>
         <FormProvider {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="w-full flex flex-col gap-5">
-            <div className="w-full">
-              <FormInput
-                name="name"
-                label="Name"
-                required
-                disabled={isDisabled}
-                placeholder="Sample: Size, Spicy Level, etc..."
-              />
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex w-full flex-col gap-6">
+            {/* Informasi Utama Menu Meta */}
+            <div className="flex w-full flex-col gap-4 md:flex-row md:items-end md:gap-5">
+              <div className="w-full flex-1">
+                <FormInput
+                  name="name"
+                  label="Name"
+                  required
+                  disabled={isDisabled}
+                  placeholder="Sample: Size, Spicy Level, etc..."
+                />
+              </div>
+
+              <div className="shrink-0 pb-1 md:pb-2.5">
+                <FormCheckbox
+                  name="isActive"
+                  label={`Status ${formIsActive ? '(Active)' : '(Inactive)'}`}
+                  disabled={isDisabled}
+                />
+              </div>
             </div>
 
-            <FormCheckbox
-              name="isActive"
-              label={`Status ${formIsActive ? '(Active)' : '(Inactive)'}`}
-              disabled={isDisabled}
-            />
+            {/* Daftar Options */}
+            <div className="flex w-full flex-col gap-4 border-t border-theme-border pt-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex flex-row items-center gap-1">
+                    <span className="text-base font-bold text-theme-text">Options</span>
+                    <span className="text-danger">*</span>
+                  </div>
+                  <span className="text-xs text-theme-text-muted flex flex-wrap items-center gap-1">
+                    Drag icon <MdOutlineDragIndicator size={12} /> untuk mengubah urutan tampilan meta option ({optionList.length} item)
+                  </span>
+                </div>
 
-            <div className="w-full flex flex-col gap-5">
-              <div className="w-full flex flex-row items-end justify-between">
-                <div className="w-fit flex flex-row gap-1">
-                  <span>Options</span>
-                  <span className="text-danger">*</span>
-                </div>
-                <div className="w-full flex flex-row justify-end">
-                  <Button
-                    type="button"
-                    label="ADD NEW OPTION"
-                    disabled={isDisabled}
-                    onClick={() => append({ ...defaultOptions })}
-                  />
-                </div>
+                <Button
+                  type="button"
+                  label="Add New Option"
+                  disabled={isDisabled}
+                  onClick={() => append({ ...defaultOptions })}
+                />
               </div>
 
               <SortableList
                 items={optionList.map((item) => item.fieldKey)}
                 onMove={move}
               >
-                {optionList?.map((item, index) => {
-                  const formOptionIsActive = form.watch(`options.${index}.isActive`)
-                  const optionId = form.watch(`options.${index}.id`)
-                  const order = index + 1
+                <div className="flex w-full flex-col gap-4">
+                  {optionList?.map((item, index) => {
+                    const formOptionIsActive = form.watch(`options.${index}.isActive`)
+                    const optionId = form.watch(`options.${index}.id`)
+                    const order = index + 1
 
-                  return (
-                    <SortableItem
-                      key={item.fieldKey}
-                      id={item.fieldKey}
-                      disabled={isDisabled}
-                    >
-                      {({ attributes, listeners }) => (
-                        <div className="w-full flex flex-row gap-3 items-start border border-theme-border rounded p-5 bg-theme-surface">
-                          <button
-                            type="button"
-                            {...attributes}
-                            {...listeners}
-                            disabled={isDisabled}
-                            title="Drag to reorder"
-                            className="mt-6 touch-none cursor-grab active:cursor-grabbing select-none rounded p-1 text-theme-text-secondary hover:text-theme-text disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            <MdOutlineDragIndicator />
-                          </button>
+                    return (
+                      <SortableItem
+                        key={item.fieldKey}
+                        id={item.fieldKey}
+                        disabled={isDisabled}
+                      >
+                        {({ attributes, listeners }) => (
+                          <div className="w-full overflow-hidden rounded-lg border border-theme-border bg-theme-surface transition-colors duration-300">
+                            {/* Header Item */}
+                            <div className="flex items-center justify-between gap-3 border-b border-theme-border bg-theme-hover/60 px-3 py-2 md:px-4">
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  {...attributes}
+                                  {...listeners}
+                                  disabled={isDisabled}
+                                  title="Drag to reorder"
+                                  className="cursor-grab touch-none select-none rounded p-1 text-theme-text-secondary transition-colors hover:bg-theme-hover hover:text-theme-text active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <MdOutlineDragIndicator size={18} />
+                                </button>
 
-                          <div className="w-full flex flex-col gap-5">
-                            <div className="w-full flex flex-col md:flex-row gap-5">
+                                <span className="text-sm font-semibold text-theme-text">
+                                  Option #{order}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-3">
+                                <FormCheckbox
+                                  name={`options.${index}.isActive`}
+                                  label={`Status ${formOptionIsActive ? '(Active)' : '(Inactive)'}`}
+                                  disabled={isDisabled}
+                                />
+
+                                {index > 0 && (
+                                  <button
+                                    type="button"
+                                    disabled={isDisabled}
+                                    onClick={() => remove(index)}
+                                    title={`Delete option ${order}`}
+                                    className="cursor-pointer rounded-md p-1.5 text-danger transition-colors hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-40"
+                                  >
+                                    <FaRegTrashAlt size={14} />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Body Item */}
+                            <div className="grid w-full grid-cols-1 gap-4 p-3 md:grid-cols-2 md:gap-5 md:p-5">
                               <div className="w-full">
                                 <FormInput
                                   name={`options.${index}.name`}
@@ -238,8 +279,21 @@ const FormMenuMetaPage = () => {
                                 />
                               </div>
 
+                              <div className="w-full">
+                                <FormInput
+                                  name={`options.${index}.additionalPrice`}
+                                  label={`Additional Price ${order}`}
+                                  required
+                                  disabled={isDisabled}
+                                  mask={formatNumber}
+                                  keepMask={false}
+                                  iconLeft="Rp"
+                                  placeholder="Sample: 1.000, 2.000, 5.000, etc..."
+                                />
+                              </div>
+
                               {isEdit && optionId && (
-                                <div className="w-full">
+                                <div className="w-full md:col-span-2">
                                   <FormInput
                                     name={`options.${index}.id`}
                                     label={`ID ${order}`}
@@ -249,49 +303,17 @@ const FormMenuMetaPage = () => {
                                 </div>
                               )}
                             </div>
-
-                            <div className="w-full">
-                              <FormInput
-                                name={`options.${index}.additionalPrice`}
-                                label={`Additional Price ${order}`}
-                                required
-                                disabled={isDisabled}
-                                mask={formatNumber}
-                                keepMask={false}
-                                iconLeft={'Rp'}
-                                placeholder="Sample: 1.000, 2.000, 5.000, etc..."
-                              />
-                            </div>
-
-                            <div className="w-full flex flex-col md:flex-row items-end justify-end md:justify-between gap-5">
-                              <div className="w-full md:w-fit whitespace-nowrap">
-                                <FormCheckbox
-                                  name={`options.${index}.isActive`}
-                                  label={`Status ${order} ${formOptionIsActive ? '(Active)' : '(Inactive)'}`}
-                                  disabled={isDisabled}
-                                />
-                              </div>
-
-                              {index > 0 && (
-                                <Button
-                                  type="button"
-                                  variant="danger"
-                                  disabled={isDisabled}
-                                  label={`DELETE OPTION ${order}`}
-                                  onClick={() => remove(index)}
-                                />
-                              )}
-                            </div>
                           </div>
-                        </div>
-                      )}
-                    </SortableItem>
-                  )
-                })}
+                        )}
+                      </SortableItem>
+                    )
+                  })}
+                </div>
               </SortableList>
             </div>
 
-            <div className="w-full flex flex-row gap-5 justify-end">
+            {/* Footer Actions */}
+            <div className="flex w-full flex-row items-center justify-end gap-3 border-t border-theme-border pt-4">
               <Button
                 type="reset"
                 label="Reset"

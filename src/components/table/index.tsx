@@ -27,6 +27,11 @@ type TAlignment = {
   horizontal?: 'left' | 'middle' | 'right'
 }
 
+type TColumnAlignment = {
+  header?: TAlignment
+  content?: TAlignment
+}
+
 type TCell = {
   label?: string
   width?: string
@@ -51,7 +56,7 @@ export type TColumn<T> = {
     type: 'px' | '%' | 'rem'
   }
   sticky?: 'left' | 'right'
-  alignment?: TAlignment
+  alignment?: TColumnAlignment
   customRender?: (row: T) => React.ReactNode
 }
 
@@ -96,6 +101,16 @@ const INCREMENT_KEY = '__table_increment__'
 const CHECKBOX_KEY = '__table_checkbox__'
 const ACTION_KEY = '__table_action__'
 
+const DEFAULT_HEADER_ALIGNMENT: Required<TAlignment> = {
+  vertical: 'top',
+  horizontal: 'middle',
+}
+
+const DEFAULT_CONTENT_ALIGNMENT: Required<TAlignment> = {
+  vertical: 'top',
+  horizontal: 'left',
+}
+
 const normalizePath = (path: string) => path.replace(/\?\./g, '.')
 
 const getValue = (row: any, path: string) =>
@@ -124,14 +139,20 @@ const flexJustifyClass: Record<NonNullable<TAlignment['horizontal']>, string> = 
   right: 'lg:justify-end',
 }
 
-const getVerticalClass = (alignment?: TAlignment) =>
-  verticalAlignClass[alignment?.vertical ?? 'top']
+const getVerticalClass = (
+  alignment: TAlignment | undefined,
+  fallback: Required<TAlignment>['vertical'] = 'top'
+) => verticalAlignClass[alignment?.vertical ?? fallback]
 
-const getHorizontalClass = (alignment?: TAlignment) =>
-  horizontalAlignClass[alignment?.horizontal ?? 'left']
+const getHorizontalClass = (
+  alignment: TAlignment | undefined,
+  fallback: Required<TAlignment>['horizontal'] = 'left'
+) => horizontalAlignClass[alignment?.horizontal ?? fallback]
 
-const getJustifyClass = (alignment?: TAlignment) =>
-  flexJustifyClass[alignment?.horizontal ?? 'left']
+const getJustifyClass = (
+  alignment: TAlignment | undefined,
+  fallback: Required<TAlignment>['horizontal'] = 'left'
+) => flexJustifyClass[alignment?.horizontal ?? fallback]
 
 const cell =
   'flex flex-col items-start gap-3 px-4 py-2 border-b border-theme-border last:border-b-0 transition-colors duration-300 ' +
@@ -414,9 +435,9 @@ const Table = <T extends Record<string, any>>({
       const sortKey = getSortKey(col)
       const sortIndex = sort.findIndex((item) => item.column === sortKey)
       const currentSort = sort[sortIndex]
-      const verticalClass = getVerticalClass(col.alignment)
-      const horizontalClass = getHorizontalClass(col.alignment)
-      const justifyClass = getJustifyClass(col.alignment)
+      const headerAlignment = col.alignment?.header
+      const verticalClass = getVerticalClass(headerAlignment, DEFAULT_HEADER_ALIGNMENT.vertical)
+      const horizontalClass = getHorizontalClass(headerAlignment, DEFAULT_HEADER_ALIGNMENT.horizontal)
       const removeBorderR = shouldRemoveRightBorder(col)
       const stickyClass = getStickyHeaderClass(col.sticky)
 
@@ -432,14 +453,11 @@ const Table = <T extends Record<string, any>>({
               type="button"
               onClick={() => handleSort(col)}
               disabled={disabled}
-              className={`w-full flex items-center gap-2 cursor-pointer select-none ${justifyClass === 'lg:justify-center'
-                ? 'justify-center'
-                : justifyClass === 'lg:justify-end'
-                  ? 'justify-end'
-                  : 'justify-between'
-                }`}
+              className="w-full flex items-center justify-between gap-2 cursor-pointer select-none"
             >
-              <span>{col.header}</span>
+              <span className={`flex-1 ${horizontalClass}`}>
+                {col.header}
+              </span>
 
               <SortIcon
                 value={currentSort?.value}
@@ -568,8 +586,9 @@ const Table = <T extends Record<string, any>>({
             const sortKey = getSortKey(col)
             const sortIndex = sort.findIndex((item) => item.column === sortKey)
             const currentSort = sort[sortIndex]
-            const horizontalClass = getHorizontalClass(col.alignment)
-            const justifyClass = getJustifyClass(col.alignment)
+            const contentAlignment = col.alignment?.content
+            const horizontalClass = getHorizontalClass(contentAlignment, DEFAULT_CONTENT_ALIGNMENT.horizontal)
+            const justifyClass = getJustifyClass(contentAlignment, DEFAULT_CONTENT_ALIGNMENT.horizontal)
             const removeBorderR = shouldRemoveRightBorder(col)
             const stickyClass = col.sticky
               ? getStickyCellClass(isLastRow, col.sticky)
@@ -580,7 +599,7 @@ const Table = <T extends Record<string, any>>({
                 key={col.id}
                 label={col.header}
                 width={getWidth(col)}
-                alignment={col.alignment}
+                alignment={contentAlignment}
                 sortable={col.sortable}
                 sortValue={currentSort?.value}
                 sortOrder={currentSort ? sortIndex + 1 : undefined}
@@ -716,7 +735,7 @@ const Table = <T extends Record<string, any>>({
     children,
   }: TCell) => (
     <div
-      className={`${!label || label === 'Select' || label === 'No' ? cellRow : cell} ${getVerticalClass(alignment)} ${label ? 'justify-between' : 'justify-end'} ${width ? 'lg:w-(--col-w)' : ''} ${className}`}
+      className={`${!label || label === 'Select' || label === 'No' ? cellRow : cell} ${getVerticalClass(alignment, DEFAULT_CONTENT_ALIGNMENT.vertical)} ${label ? 'justify-between' : 'justify-end'} ${width ? 'lg:w-(--col-w)' : ''} ${className}`}
       style={
         width
           ? ({ ...style, '--col-w': width } as React.CSSProperties)

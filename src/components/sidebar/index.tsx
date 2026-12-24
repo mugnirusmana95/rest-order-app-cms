@@ -3,7 +3,6 @@ import { useLocation } from 'react-router'
 import { FaPlus } from 'react-icons/fa6'
 import { IoCloseOutline } from 'react-icons/io5'
 
-import Tooltip from '~/components/tooltip'
 import { useClickOutside } from '~/hooks/useClickOutside'
 import { useListMenu } from '~/components/sidebar/menus'
 import type { TChildMenu, TMenu } from '~/components/sidebar/menus'
@@ -110,34 +109,32 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
       const hasBadge = getTotalBadge(menu) > 0
 
       return (
-        <Tooltip key={menu.id} label={menu.label} wFull>
-          <button
-            type="button"
-            aria-label={menu.label}
-            onClick={() => handleSelectMenu(menu)}
-            onMouseEnter={() => handleHoverMenu(menu)}
-            className={`w-full h-9 md:h-8 relative flex items-center justify-center rounded-md transition-colors duration-300 cursor-pointer
+        <button
+          type="button"
+          aria-label={menu.label}
+          onClick={() => handleSelectMenu(menu)}
+          onMouseEnter={() => handleHoverMenu(menu)}
+          className={`w-full h-9 md:h-8 relative flex items-center justify-center rounded-md transition-colors duration-300 cursor-pointer
               ${active
-                ? 'bg-theme-accent text-theme-on-accent shadow-sm'
-                : focused
-                  ? 'bg-white/15 text-theme-rail-active'
-                  : 'text-theme-rail-text hover:text-theme-rail-active hover:bg-white/10'
-              }`}
-          >
-            {Icon && <Icon size={20} />}
+              ? 'bg-theme-accent text-theme-on-accent shadow-sm'
+              : focused
+                ? 'bg-white/15 text-theme-rail-active'
+                : 'text-theme-rail-text hover:text-theme-rail-active hover:bg-white/10'
+            }`}
+        >
+          {Icon && <Icon size={20} />}
 
-            <div className="w-fit flex flex-row items-center absolute gap-0.5 -top-0.5 right-0">
-              {hasBadge && (
-                <span className="w-1.5 h-1.5 rounded-full bg-danger ring-1 ring-theme-rail transition-colors duration-300 animate-pulse" />
-              )}
-              {hasChildren && (
-                <span className="pointer-events-none flex h-1.5 w-1.5 items-center justify-center rounded-full bg-theme-rail text-theme-rail-active ring-1 ring-theme-border-subtle">
-                  <FaPlus size={6} />
-                </span>
-              )}
-            </div>
-          </button>
-        </Tooltip>
+          <div className="w-fit flex flex-row items-center absolute gap-0.5 -top-0.5 right-0">
+            {hasBadge && (
+              <span className="w-1.5 h-1.5 rounded-full bg-danger ring-1 ring-theme-rail transition-colors duration-300 animate-pulse" />
+            )}
+            {hasChildren && (
+              <span className="pointer-events-none flex h-1.5 w-1.5 items-center justify-center rounded-full bg-theme-rail text-theme-rail-active ring-1 ring-theme-border-subtle">
+                <FaPlus size={6} />
+              </span>
+            )}
+          </div>
+        </button>
       )
     })
 

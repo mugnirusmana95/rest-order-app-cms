@@ -7,6 +7,7 @@ type TFilter = {
   limit?: number | null
   search?: string | null
   isActive?: boolean | null,
+  withoutIds?: string | null
   orderBy?: string
 }
 

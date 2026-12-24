@@ -34,16 +34,6 @@ export const useListMenu = (): TMenu[] => {
           label: 'Menu Management',
           children: [
             {
-              id: 'menu',
-              label: 'Menu',
-              path: '/master/menu-management/menu',
-            },
-            {
-              id: 'menu-assignment',
-              label: 'Menu Assignment',
-              // path: '/master/menu-management/menu-assignment',
-            },
-            {
               id: 'menu-category',
               label: 'Menu Cetegory',
               path: '/master/menu-management/menu-category',
@@ -57,6 +47,16 @@ export const useListMenu = (): TMenu[] => {
               id: 'menu-option',
               label: 'Menu Meta Options',
               path: '/master/menu-management/menu-meta-option',
+            },
+            {
+              id: 'menu',
+              label: 'Menu',
+              path: '/master/menu-management/menu',
+            },
+            {
+              id: 'menu-assignment',
+              label: 'Menu Configuration',
+              path: '/master/menu-management/menu-configuration',
             }
           ]
         }

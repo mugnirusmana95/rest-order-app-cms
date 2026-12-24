@@ -8,7 +8,8 @@ import ListMenuMetaOptionPage from '~/pages/auth/master/menu-management/menuMeta
 import UpdateMenuMetaOptionPage from '~/pages/auth/master/menu-management/menuMetaOption/update'
 import ListMenuPage from '~/pages/auth/master/menu-management/menu'
 import FormMenuPage from '~/pages/auth/master/menu-management/menu/form'
-
+import ListMenuConfigurationPage from '~/pages/auth/master/menu-management/menuConfiguration'
+import UpdateMenuConfigurationPage from '~/pages/auth/master/menu-management/menuConfiguration/update'
 
 export const authRoute = [
   { path: '/dashboard', element: <DashboardPage /> },
@@ -28,4 +29,7 @@ export const authRoute = [
   { path: '/master/menu-management/menu', element: <ListMenuPage /> },
   { path: '/master/menu-management/menu/create', element: <FormMenuPage /> },
   { path: '/master/menu-management/menu/update/:id', element: <FormMenuPage /> },
+
+  { path: '/master/menu-management/menu-configuration', element: <ListMenuConfigurationPage /> },
+  { path: '/master/menu-management/menu-configuration/update/:menuId', element: <UpdateMenuConfigurationPage /> },
 ]

@@ -14,6 +14,7 @@ export const filterMenuMetaSchema = z.object({
     (val) => (typeof val === 'boolean' ? val : val === 'true' ? true : val === 'false' ? false : undefined),
     z.boolean('Status satus must be a boolean')
   ).nullable().optional(),
+  withoutIds: z.string().nullable().optional(),
   orderBy: z.string().nullable().optional()
 })
 

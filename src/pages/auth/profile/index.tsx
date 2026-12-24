@@ -28,6 +28,7 @@ const ProfilePage = () => {
     page: 1,
     limit: 10,
     totalData: 1000,
+    totalWithoutFilter: 1001,
     totalPage: 100,
     hasPrevPage: false,
     hasNextPage: true

@@ -10,6 +10,7 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import FormSelect, { type FormSelectProps } from '~/components/formSelect'
 import { menuMetaApi } from '~/features/menuMeta/api'
 import type { TMenuMeta } from '~/features/menuMeta/types'
+import type { TMenuMetaOption } from '~/features/menuMetaOption/types'
 import type { TFilterMenuMetaSchema } from '~/validators/menuMeta'
 
 export type FormSelectMenuMetaProps<
@@ -27,9 +28,23 @@ export type FormSelectMenuMetaProps<
   isActive?: TFilterMenuMetaSchema['isActive']
   orderBy?: TFilterMenuMetaSchema['orderBy']
   enabled?: boolean
+  withoutIds?: string[]
 }
 
-const defaultSetLabel = (item: TMenuMeta) => item.name
+const optionsList = (data: TMenuMetaOption[]) => {
+  let result = ''
+  data.map((val, index) => {
+    const isLast = (index + 1) === data.length
+    if (isLast) {
+      result += `${val.name}`
+    } else {
+      result += `${val.name}, `
+    }
+  })
+  return result
+}
+
+const defaultSetLabel = (item: TMenuMeta) => `${item.name} = ${optionsList(item.menuMetaOptions)}`
 const defaultSetValue = (item: TMenuMeta) => item.id
 
 export function FormSelectMenuMeta<
@@ -49,8 +64,11 @@ export function FormSelectMenuMeta<
   placeholder = 'Select Menu Meta',
   setLabel = defaultSetLabel,
   setValue = defaultSetValue,
+  withoutIds = [],
   ...props
 }: FormSelectMenuMetaProps<TFieldValues, TName>) {
+  const selectedIds: string = useMemo(() => withoutIds.join(','), [withoutIds])
+
   const [search, setSearch] = useState('')
 
   const {
@@ -68,6 +86,7 @@ export function FormSelectMenuMeta<
         limit,
         search: search.trim() || undefined,
         isActive,
+        withoutIds: selectedIds,
         orderBy,
       })
       return response?.data

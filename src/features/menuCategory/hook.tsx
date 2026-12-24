@@ -10,12 +10,10 @@ import type { TFilterMenuCategorySchema, TCreateMenuCategorySchema, TUpdateMenuC
 export const useGetListMenuCategory = (params: TFilterMenuCategorySchema) => {
   const setPagination = useMenuCategoryStore((s) => s.setPagination)
   const setData = useMenuCategoryStore((s) => s.setData)
-  let isLoading = true
   const query = useQuery({
     queryKey: ['get-list-menu-category', params],
     queryFn: async () => {
       const response = await menuCategoryApi.list(params)
-      isLoading = false
       return response?.data
     },
   })
