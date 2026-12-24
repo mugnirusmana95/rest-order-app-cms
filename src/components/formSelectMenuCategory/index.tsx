@@ -78,7 +78,6 @@ export function FormSelectMenuCategory<
       return (pagination.page ?? 1) + 1
     },
     enabled,
-    staleTime: 60_000,
   })
 
   const options = useMemo(() => {

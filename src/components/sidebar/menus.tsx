@@ -1,6 +1,7 @@
 
 import type { IconType } from 'react-icons'
-import { CiViewTable, CiDatabase } from 'react-icons/ci'
+import { CiViewTable, CiDatabase, CiSettings } from 'react-icons/ci'
+import { GrTransaction } from "react-icons/gr"
 
 export type TChildMenu = {
   id: string
@@ -61,6 +62,34 @@ export const useListMenu = (): TMenu[] => {
         }
       ]
     },
+    {
+      id: 'transaksi',
+      label: 'Transaksi',
+      icon: GrTransaction,
+      children: [
+        {
+          id: 'orderItem',
+          label: 'Order Item',
+          // path: ''
+        },
+        {
+          id: 'orderTransaction',
+          label: 'Order Payment',
+          // path: ''
+        },
+        {
+          id: 'orderCall',
+          label: 'Waiter Call',
+          // path: ''
+        }
+      ]
+    },
+    {
+      id: 'setting',
+      label: 'General Setting',
+      icon: CiSettings,
+      children: []
+    }
     // {
     //   id: 'menu-level',
     //   label: 'Menu Level',

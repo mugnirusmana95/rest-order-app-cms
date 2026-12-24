@@ -1,6 +1,8 @@
 {
   "table": {
     "info": "Menampilkan {{from}} sampai {{to}} dari {{total}} Data",
+    "filterd": "difilter",
+    "totalWithoutFilter": "{{totalWithoutFilter}} Data tanpa filter",
     "showing": "Menampilkan",
     "to": "sampai",
     "select": "Pilih Batas",

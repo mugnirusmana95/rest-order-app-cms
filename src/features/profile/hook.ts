@@ -13,6 +13,5 @@ export const useGetProfile = () => {
       login(response?.data)
       return response?.data?.profile
     },
-    staleTime: 60_000,
   })
 }

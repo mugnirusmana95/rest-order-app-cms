@@ -1,6 +1,8 @@
 {
   "table": {
     "info": "Showing {{from}} to {{to}} of {{total}} Data",
+    "filterd": "filtered",
+    "totalWithoutFilter": "{{totalWithoutFilter}} Data without filter",
     "showing": "Showing",
     "to": "to",
     "select": "Select Limit",

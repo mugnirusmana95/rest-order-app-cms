@@ -109,7 +109,7 @@ const ListMenuMetaPage = () => {
                   return <></>
                 }
                 return (
-                  <Badge key={`badge-option-${item.id}-${index}`} variant={!item?.isActive ? 'danger' : 'default'} ><div className="whitespace-nowrap">{item.name} {additionalPrice()}</div></Badge>
+                  <Badge key={`badge-option-${item.id}-${index}`} variant={!item?.isActive ? 'danger' : 'default'} ><div className="whitespace-nowrap">{item.sequence}. {item.name} {additionalPrice()}</div></Badge>
                 )
               })}
             </div>

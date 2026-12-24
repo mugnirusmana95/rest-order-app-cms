@@ -4,6 +4,7 @@ import { useForm, FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 
 import { formatOrderBy, parseOrderBy } from '~/lib/parseOrderBy'
+import { formatNumber } from '~/lib/transformer'
 
 import Card from '~/components/card'
 import Breadcrumb from '~/components/breadcrumb'
@@ -106,27 +107,33 @@ const ListMenuMetaOptionPage = () => {
         id: 'menuMetaName',
         header: 'Menu Meta',
         sortable: true,
-        sortColumn: 'menuMetaName',
+        sortColumn: 'menuMetaId',
         value: 'menuMeta?.name',
-        width: {
-          value: 25,
-          type: '%'
-        },
       },
       {
         id: 'sequence',
         header: 'Sequence',
         sortable: true,
         value: 'sequence',
+        alignment: { horizontal: 'right' },
         width: {
           value: 1,
           type: '%'
         },
       },
       {
+        id: 'additionalPrice',
+        header: 'Additional Price',
+        sortable: true,
+        value: 'additionalPrice',
+        alignment: { horizontal: 'right' },
+        customRender: (val) => `Rp${formatNumber(val.additionalPrice)}`
+      },
+      {
         id: 'isActive',
         header: 'Status',
         value: 'isActive',
+        alignment: { horizontal: 'middle' },
         customRender: (val) => {
           if (val.isActive) {
             return <Badge variant="success">Active</Badge>
@@ -233,6 +240,7 @@ const ListMenuMetaOptionPage = () => {
             onLimitChange={(limit) => {
               setMenuMetaOptionFilter({
                 ...menuMetaOptionData.filter,
+                page: 1,
                 limit
               })
             }}

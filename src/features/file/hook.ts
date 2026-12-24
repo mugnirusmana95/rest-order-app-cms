@@ -10,6 +10,5 @@ export const useGetFileUrl = (fileId?: string | null) => {
       return response?.data
     },
     enabled: Boolean(fileId),
-    staleTime: 60_000,
   })
 }

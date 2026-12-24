@@ -10,6 +10,7 @@ export const defaultPagination = {
   page: 1,
   limit: 10,
   totalData: 0,
+  totalWithoutFilter: 0,
   totalPage: 0,
   hasPrevPage: false,
   hasNextPage: false
@@ -19,6 +20,7 @@ export type ApiPagination = {
   page: number
   limit: number
   totalData: number
+  totalWithoutFilter: number
   totalPage: number
   hasPrevPage: boolean
   hasNextPage: boolean

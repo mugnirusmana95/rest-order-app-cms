@@ -18,7 +18,6 @@ export const filterMenuMetaOptionSchema = z.object({
 })
 
 export const updateMenuMetaOptionSchema = z.object({
-  id: z.uuid('ID must be an UUID'),
   menuMetaId: z.object({
     id: z.string(),
     name: z.string()
@@ -30,6 +29,7 @@ export const updateMenuMetaOptionSchema = z.object({
 
 export type TFilterMenuMetaOptionSchema = z.infer<typeof filterMenuMetaOptionSchema>
 export type TUpdateMenuMetaOptionSchema = z.infer<typeof updateMenuMetaOptionSchema>
-export type TUpdateMenuMetaOptionPayload = Omit<TUpdateMenuMetaOptionSchema, 'menuMetaId'> & {
-  menuMetaId: string
+export type TUpdateMenuMetaOptionPayload = Omit<TUpdateMenuMetaOptionSchema, 'menuMetaId' | 'additionalPrice'> & {
+  menuMetaId?: string
+  additionalPrice: number
 }

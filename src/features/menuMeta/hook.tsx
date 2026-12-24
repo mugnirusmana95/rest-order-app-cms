@@ -17,7 +17,6 @@ export const useGetListMenuMeta = (params: TFilterMenuMetaSchema) => {
       const response = await menuMetaApi.list(params)
       return response?.data
     },
-    staleTime: 60_000,
   })
 
   useEffect(() => {
@@ -41,7 +40,6 @@ export const useDetailMenuMeta = (
       return response?.data
     },
     enabled: Boolean(id) && (options?.enabled ?? true),
-    staleTime: 60_000,
   })
 }
 

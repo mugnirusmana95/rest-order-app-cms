@@ -105,7 +105,7 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
     menus.map((menu) => {
       const Icon = menu.icon
       const active = isActiveMenu(menu)
-      const focused = selectedMenu?.id === menu.id
+      const focused = (showSidebar || mobileOpen) && selectedMenu?.id === menu.id
       const hasChildren = Boolean(menu.children?.length)
       const hasBadge = getTotalBadge(menu) > 0
 
@@ -184,6 +184,7 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
         <div className="w-full flex-1 overflow-y-auto overflow-x-hidden pt-4 pr-1 no-scrollbar">
           <SubMenu
             menus={panelMenus}
+            isOpen={isMobileDrawer ? mobileOpen : showSidebar}
             onNavigate={() => {
               setShowSidebar(false)
               onCloseMobile?.()

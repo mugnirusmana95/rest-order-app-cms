@@ -7,10 +7,11 @@ import type { TChildMenu } from './menus'
 type TProps = {
   menus: TChildMenu[]
   level?: number
+  isOpen?: boolean
   onNavigate?: () => void
 }
 
-const SubMenu = ({ menus, level = 0, onNavigate }: TProps) => {
+const SubMenu = ({ menus, level = 0, isOpen = true, onNavigate }: TProps) => {
   const location = useLocation()
   const [expanded, setExpanded] = useState<string[]>([])
 
@@ -66,11 +67,8 @@ const SubMenu = ({ menus, level = 0, onNavigate }: TProps) => {
 
   useEffect(() => {
     const activeParents = findActiveParents(menus)
-
-    if (activeParents.length > 0) {
-      setExpanded((prev) => [...new Set([...prev, ...activeParents])])
-    }
-  }, [location.pathname])
+    setExpanded(activeParents)
+  }, [location.pathname, menus, isOpen])
 
   const toggleExpand = (id: string) => {
     setExpanded((prev) =>
@@ -154,6 +152,7 @@ const SubMenu = ({ menus, level = 0, onNavigate }: TProps) => {
                 <SubMenu
                   menus={menu.children!}
                   level={level + 1}
+                  isOpen={isOpen}
                   onNavigate={onNavigate}
                 />
               </div>

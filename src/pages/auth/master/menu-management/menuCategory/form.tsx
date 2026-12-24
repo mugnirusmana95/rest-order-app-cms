@@ -13,7 +13,7 @@ import ImageRender from '~/components/imageRender'
 
 import FormInput from '~/components/formInput'
 import FormFile from '~/components/formFileInput'
-import FormCheckbox from '~/components/formCheckbox'
+import FormToggle from '~/components/formToggle'
 import FormTextarea from '~/components/formTextArea'
 
 import {
@@ -33,7 +33,7 @@ const defaultValues: TUpdateMenuCategorySchema = {
   name: '',
   slug: '',
   image: undefined,
-  isActive: false,
+  isActive: true,
   description: '',
 }
 
@@ -167,11 +167,17 @@ const FormMenuCategoryPage = () => {
               helperText={isEdit ? 'Biarkan kosong jika tidak ingin mengganti gambar.' : undefined}
             />
 
-            <FormCheckbox
+            <FormToggle
               name="isActive"
               label={`Status ${formIsActive ? '(Active)' : '(Inactive)'}`}
               disabled={isDisabled}
             />
+
+            {/* <FormCheckbox
+              name="isActive"
+              label={`Status ${formIsActive ? '(Active)' : '(Inactive)'}`}
+              disabled={isDisabled}
+            /> */}
 
             <div className="w-full">
               <FormTextarea

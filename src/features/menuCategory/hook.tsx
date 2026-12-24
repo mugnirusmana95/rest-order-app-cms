@@ -18,7 +18,6 @@ export const useGetListMenuCategory = (params: TFilterMenuCategorySchema) => {
       isLoading = false
       return response?.data
     },
-    staleTime: 60_000,
   })
 
   useEffect(() => {
@@ -42,7 +41,6 @@ export const useDetailMenuCategory = (
       return response?.data
     },
     enabled: Boolean(id) && (options?.enabled ?? true),
-    staleTime: 60_000,
   })
 }
 

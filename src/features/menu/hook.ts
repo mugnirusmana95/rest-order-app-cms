@@ -17,7 +17,6 @@ export const useGetListMenu = (params: TFilterMenuPayload) => {
       const response = await menuApi.list(params)
       return response?.data
     },
-    staleTime: 60_000,
   })
 
   useEffect(() => {
@@ -41,7 +40,6 @@ export const useDetailMenu = (
       return response?.data
     },
     enabled: Boolean(id) && (options?.enabled ?? true),
-    staleTime: 60_000,
   })
 }
 
