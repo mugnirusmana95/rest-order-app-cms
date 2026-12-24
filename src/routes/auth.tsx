@@ -4,6 +4,7 @@ import ListMenuCategoryPage from '~/pages/auth/master/menu-management/menuCatego
 import FormMenuCategoryPage from '~/pages/auth/master/menu-management/menuCategory/form'
 import ListMenuMetaPage from '~/pages/auth/master/menu-management/menuMeta'
 import FormMenuMetaPage from '~/pages/auth/master/menu-management/menuMeta/form'
+import ListMenuMetaOptionPage from '~/pages/auth/master/menu-management/menuMetaOption'
 import ListMenuPage from '~/pages/auth/master/menu-management/menu'
 import FormMenuPage from '~/pages/auth/master/menu-management/menu/form'
 
@@ -19,6 +20,9 @@ export const authRoute = [
   { path: '/master/menu-management/menu-meta', element: <ListMenuMetaPage /> },
   { path: '/master/menu-management/menu-meta/create', element: <FormMenuMetaPage /> },
   { path: '/master/menu-management/menu-meta/update/:id', element: <FormMenuMetaPage /> },
+
+  { path: '/master/menu-management/menu-meta-option', element: <ListMenuMetaOptionPage /> },
+  // { path: '/master/menu-management/menu-meta-option/update/:id', element: <FormMenuMetaOptionPage /> },
 
   { path: '/master/menu-management/menu', element: <ListMenuPage /> },
   { path: '/master/menu-management/menu/create', element: <FormMenuPage /> },

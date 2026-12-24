@@ -38,6 +38,7 @@ export type TColumn<T> = {
   header: string
   value: string
   sortable?: boolean
+  sortColumn?: string | null
   width?: {
     value: number
     type: 'px' | '%' | 'rem'
@@ -81,8 +82,15 @@ type TTable<T> = {
   loadingText?: string
 }
 
+const normalizePath = (path: string) => path.replace(/\?\./g, '.')
+
 const getValue = (row: any, path: string) =>
-  path.split('.').reduce((acc, key) => acc?.[key], row)
+  normalizePath(path)
+    .split('.')
+    .reduce((acc, key) => acc?.[key], row)
+
+const getSortKey = <T,>(col: TColumn<T>) =>
+  col.sortColumn || normalizePath(col.value)
 
 const cell =
   'flex flex-col items-start gap-3 px-4 py-2 border-b border-theme-border last:border-b-0 transition-colors duration-300 ' +
@@ -156,7 +164,7 @@ const Table = <T extends Record<string, any>>({
       .filter(
         (item) =>
           (item.value === 'ASC' || item.value === 'DESC') &&
-          columns.some((col) => col.id === item.column && col.sortable)
+          columns.some((col) => getSortKey(col) === item.column && col.sortable)
       )
       .map((item) => ({
         column: item.column,
@@ -164,21 +172,22 @@ const Table = <T extends Record<string, any>>({
       }))
   }, [defaultSort, columns])
 
-  const handleSort = (column: string) => {
-    const currentSort = sort.find((item) => item.column === column)
+  const handleSort = (col: TColumn<T>) => {
+    const sortKey = getSortKey(col)
+    const currentSort = sort.find((item) => item.column === sortKey)
 
     let nextSort: TSort[]
 
     if (!currentSort) {
-      nextSort = [...sort, { column, value: 'ASC' }]
+      nextSort = [...sort, { column: sortKey, value: 'ASC' }]
     } else if (currentSort.value === 'ASC') {
       nextSort = sort.map((item) =>
-        item.column === column
+        item.column === sortKey
           ? { ...item, value: 'DESC' }
           : item
       )
     } else {
-      nextSort = sort.filter((item) => item.column !== column)
+      nextSort = sort.filter((item) => item.column !== sortKey)
     }
 
     onSortChange?.(nextSort)
@@ -244,7 +253,8 @@ const Table = <T extends Record<string, any>>({
 
   const renderHeaderData = () =>
     columns.map((col) => {
-      const sortIndex = sort.findIndex((item) => item.column === col.id)
+      const sortKey = getSortKey(col)
+      const sortIndex = sort.findIndex((item) => item.column === sortKey)
       const currentSort = sort[sortIndex]
 
       return (
@@ -256,7 +266,7 @@ const Table = <T extends Record<string, any>>({
           {col.sortable ? (
             <button
               type="button"
-              onClick={() => handleSort(col.id)}
+              onClick={() => handleSort(col)}
               disabled={disabled}
               className="w-full flex items-center justify-between gap-2 cursor-pointer select-none"
             >
@@ -338,7 +348,8 @@ const Table = <T extends Record<string, any>>({
 
         {columns.map((col) => {
           const value = getValue(row, col.value)
-          const sortIndex = sort.findIndex((item) => item.column === col.id)
+          const sortKey = getSortKey(col)
+          const sortIndex = sort.findIndex((item) => item.column === sortKey)
           const currentSort = sort[sortIndex]
 
           return (
@@ -349,7 +360,7 @@ const Table = <T extends Record<string, any>>({
               sortable={col.sortable}
               sortValue={currentSort?.value}
               sortOrder={currentSort ? sortIndex + 1 : undefined}
-              onSort={() => handleSort(col.id)}
+              onSort={() => handleSort(col)}
             >
               <div className="w-full min-w-0 text-left break-all sm:wrap-break-word lg:w-auto lg:break-normal">
                 {col.customRender

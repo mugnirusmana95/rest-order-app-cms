@@ -50,43 +50,43 @@ export const useMenuStore = createStore<MenuState>(
       set(
         (state) => ({ menu: { ...state.menu, filter } }),
         undefined,
-        'master/menu-category/set-filter',
+        'master/menu/set-filter',
       ),
     setPagination: (pagination) =>
       set(
         (state) => ({ menu: { ...state.menu, pagination } }),
         undefined,
-        'master/menu-category/set-filter'
+        'master/menu/set-filter'
       ),
     setData: (data) =>
       set(
         (state) => ({ menu: { ...state.menu, data } }),
         undefined,
-        'master/menu-category/set-data',
+        'master/menu/set-data',
       ),
     clearFilter: () =>
       set(
         (state) => ({ menu: { ...state.menu, filter: defaultFilterMenu } }),
         undefined,
-        'master/menu-category/clear-filter',
+        'master/menu/clear-filter',
       ),
     clearPagination: () =>
       set(
         (state) => ({ menu: { ...state.menu, pagination: defaultPagination } }),
         undefined,
-        'master/menu-category/clear-pagination',
+        'master/menu/clear-pagination',
       ),
     clearData: () =>
       set(
         (state) => ({ menu: { ...state.menu, data: [] } }),
         undefined,
-        'master/menu-category/clear-data',
+        'master/menu/clear-data',
       ),
     clearState: () =>
       set(
         () => ({ menu: defaultMenuState }),
         undefined,
-        'master/menu-category/clear-state',
+        'master/menu/clear-state',
       )
   }),
   {

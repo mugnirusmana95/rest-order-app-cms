@@ -46,43 +46,43 @@ export const useMenuMetaStore = createStore<MenuMetaState>(
       set(
         (state) => ({ menuMeta: { ...state.menuMeta, filter } }),
         undefined,
-        'master/menu-category/set-filter',
+        'master/menu-meta/set-filter',
       ),
     setPagination: (pagination) =>
       set(
         (state) => ({ menuMeta: { ...state.menuMeta, pagination } }),
         undefined,
-        'master/menu-category/set-filter'
+        'master/menu-meta/set-filter'
       ),
     setData: (data) =>
       set(
         (state) => ({ menuMeta: { ...state.menuMeta, data } }),
         undefined,
-        'master/menu-category/set-data',
+        'master/menu-meta/set-data',
       ),
     clearFilter: () =>
       set(
         (state) => ({ menuMeta: { ...state.menuMeta, filter: defaultFilterMenuMeta } }),
         undefined,
-        'master/menu-category/clear-filter',
+        'master/menu-meta/clear-filter',
       ),
     clearPagination: () =>
       set(
         (state) => ({ menuMeta: { ...state.menuMeta, pagination: defaultPagination } }),
         undefined,
-        'master/menu-category/clear-pagination',
+        'master/menu-meta/clear-pagination',
       ),
     clearData: () =>
       set(
         (state) => ({ menuMeta: { ...state.menuMeta, data: [] } }),
         undefined,
-        'master/menu-category/clear-data',
+        'master/menu-meta/clear-data',
       ),
     clearState: () =>
       set(
         () => ({ menuMeta: defaultMenuMetaState }),
         undefined,
-        'master/menu-category/clear-state',
+        'master/menu-meta/clear-state',
       )
   }),
   {

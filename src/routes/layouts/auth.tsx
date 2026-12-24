@@ -9,6 +9,7 @@ import Header from '~/components/header'
 
 import { useMenuCategoryStore } from '~/stores/menuCategory'
 import { useMenuMetaStore } from '~/stores/menuMeta'
+import { useMenuMetaOptionStore } from '~/stores/menuMetaOption'
 import { useMenuStore } from '~/stores/menu'
 
 const FILTER_GUARDS = [
@@ -19,6 +20,10 @@ const FILTER_GUARDS = [
   {
     prefix: '/master/menu-management/menu-meta',
     reset: () => useMenuMetaStore.getState().clearState(),
+  },
+  {
+    prefix: '/master/menu-management/menu-meta-option',
+    reset: () => useMenuMetaOptionStore.getState().clearState(),
   },
   {
     prefix: '/master/menu-management/menu',

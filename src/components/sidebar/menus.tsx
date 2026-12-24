@@ -55,7 +55,7 @@ export const useListMenu = (): TMenu[] => {
             {
               id: 'menu-option',
               label: 'Menu Meta Options',
-              // path: '/master/menu-management/menu-meta-option',
+              path: '/master/menu-management/menu-meta-option',
             }
           ]
         }
