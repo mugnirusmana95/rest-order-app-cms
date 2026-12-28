@@ -4,6 +4,7 @@ import { toFormData } from '~/lib/form-data'
 import type { TMenuCategory } from '~/features/menuCategory/types'
 import type { TFilterSchema } from '~/validators/global'
 import type { TCreateMenuCategorySchema, TUpdateMenuCategorySchema } from '~/validators/menuCategory'
+
 const baseEndpoint = '/v1/menu-category'
 
 export const menuCategoryApi = {

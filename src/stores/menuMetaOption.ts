@@ -1,4 +1,4 @@
-import { defaultPagination, type ApiPagination } from '~/lib/api-types'
+import { defaultPagination, type ApiPagination, defaultFilter } from '~/lib/api-types'
 import type { TMenuMetaOption } from '~/features/menuMetaOption/types'
 import { createStore } from '~/lib/create-store'
 
@@ -10,16 +10,8 @@ type TFilter = {
   orderBy?: string
 }
 
-export const defaultFilterMenuMetaOption = {
-  page: 1,
-  limit: 10,
-  search: undefined,
-  isActive: undefined,
-  orderBy: undefined
-}
-
 export const defaultMenuMetaOptionState = {
-  filter: defaultFilterMenuMetaOption,
+  filter: defaultFilter,
   pagination: defaultPagination,
   data: [],
 }
@@ -62,7 +54,7 @@ export const useMenuMetaOptionStore = createStore<MenuMetaOptionState>(
       ),
     clearFilter: () =>
       set(
-        (state) => ({ menuMetaOption: { ...state.menuMetaOption, filter: defaultFilterMenuMetaOption } }),
+        (state) => ({ menuMetaOption: { ...state.menuMetaOption, filter: defaultFilter } }),
         undefined,
         'master/menu-metaOption-option/clear-filter',
       ),

@@ -27,7 +27,7 @@ import {
   useDeleteMenuCategory
 } from '~/features/menuCategory/hook'
 
-import { type TFilterMenuCategorySchema } from '~/validators/menuCategory'
+import { type TFilterSchema } from '~/validators/global'
 
 const ListMenuCategoryPage = () => {
   const navigate = useNavigate()
@@ -42,7 +42,7 @@ const ListMenuCategoryPage = () => {
   const { isFetching } = useGetListMenuCategory(menuCategoryData?.filter)
   const { mutate: deleteMenuCategory, isPending: isDeleting } = useDeleteMenuCategory()
 
-  const form = useForm<TFilterMenuCategorySchema>({
+  const form = useForm<TFilterSchema>({
     defaultValues: {
       search: '',
       isActive: undefined
@@ -64,7 +64,7 @@ const ListMenuCategoryPage = () => {
     })
   }
 
-  const onSubmit = (data: TFilterMenuCategorySchema) => {
+  const onSubmit = (data: TFilterSchema) => {
     setMenuCategoryFilter({
       ...menuCategoryData.filter,
       page: 1,

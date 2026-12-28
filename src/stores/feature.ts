@@ -1,4 +1,4 @@
-import { defaultPagination, type ApiPagination } from '~/lib/api-types'
+import { defaultPagination, type ApiPagination, defaultFilter } from '~/lib/api-types'
 import type { TFeature } from '~/features/feature/types'
 import { createStore } from '~/lib/create-store'
 
@@ -10,16 +10,8 @@ type TFilter = {
   orderBy?: string
 }
 
-export const defaultFilterfeature = {
-  page: 1,
-  limit: 10,
-  search: undefined,
-  isActive: undefined,
-  orderBy: undefined
-}
-
 export const defaultFeatureState = {
-  filter: defaultFilterfeature,
+  filter: defaultFilter,
   pagination: defaultPagination,
   data: [],
 }
@@ -62,7 +54,7 @@ export const useFeatureStore = createStore<FeatureState>(
       ),
     clearFilter: () =>
       set(
-        (state) => ({ feature: { ...state.feature, filter: defaultFilterfeature } }),
+        (state) => ({ feature: { ...state.feature, filter: defaultFilter } }),
         undefined,
         'master/feature/clear-filter',
       ),

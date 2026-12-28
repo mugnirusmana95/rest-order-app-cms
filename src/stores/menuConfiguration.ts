@@ -1,4 +1,4 @@
-import { defaultPagination, type ApiPagination } from '~/lib/api-types'
+import { defaultPagination, type ApiPagination, defaultFilter } from '~/lib/api-types'
 import type { TMenu } from '~/features/menu/types'
 import { createStore } from '~/lib/create-store'
 
@@ -14,16 +14,8 @@ type TFilter = {
   orderBy?: string
 }
 
-export const defaultFilterMenuConfiguration = {
-  page: 1,
-  limit: 10,
-  search: undefined,
-  isActive: undefined,
-  orderBy: undefined
-}
-
 export const defaultMenuConfigurationState = {
-  filter: defaultFilterMenuConfiguration,
+  filter: defaultFilter,
   pagination: defaultPagination,
   data: [],
 }
@@ -66,7 +58,7 @@ export const useMenuConfigurationStore = createStore<MenuConfigurationState>(
       ),
     clearFilter: () =>
       set(
-        (state) => ({ menuConfiguration: { ...state.menuConfiguration, filter: defaultFilterMenuConfiguration } }),
+        (state) => ({ menuConfiguration: { ...state.menuConfiguration, filter: defaultFilter } }),
         undefined,
         'master/menu-configuration/clear-filter',
       ),

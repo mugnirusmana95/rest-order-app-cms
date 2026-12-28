@@ -1,4 +1,4 @@
-import { defaultPagination, type ApiPagination } from '~/lib/api-types'
+import { defaultPagination, type ApiPagination, defaultFilter } from '~/lib/api-types'
 import type { TMenuCategory } from '~/features/menuCategory/types'
 import { createStore } from '~/lib/create-store'
 
@@ -10,16 +10,8 @@ type TFilter = {
   orderBy?: string
 }
 
-export const defaultFilterMenuCategory = {
-  page: 1,
-  limit: 10,
-  search: undefined,
-  isActive: undefined,
-  orderBy: undefined
-}
-
 export const defaultMenuCategoryState = {
-  filter: defaultFilterMenuCategory,
+  filter: defaultFilter,
   pagination: defaultPagination,
   data: [],
 }
@@ -62,7 +54,7 @@ export const useMenuCategoryStore = createStore<MenuCategoryState>(
       ),
     clearFilter: () =>
       set(
-        (state) => ({ menuCategory: { ...state.menuCategory, filter: defaultFilterMenuCategory } }),
+        (state) => ({ menuCategory: { ...state.menuCategory, filter: defaultFilter } }),
         undefined,
         'master/menu-category/clear-filter',
       ),
