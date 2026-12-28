@@ -1,10 +1,7 @@
-export type TRole = {
-  id: string
+import { type TGlobal } from '~/lib/api-types'
+
+export type TRole = TGlobal & {
   code: string
   name: string
   isActive: boolean
-  createdAt: string
-  updatedAt: string
-  deletedAt?: string
-  isDeleted?: boolean
 }

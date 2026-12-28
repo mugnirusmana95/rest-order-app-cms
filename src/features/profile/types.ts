@@ -1,5 +1,6 @@
-export type TProfile = {
-  id: string
+import { type TGlobal } from '~/lib/api-types'
+
+export type TProfile = TGlobal & {
   userId: string
   firstName: string
   middleName?: string
@@ -9,8 +10,4 @@ export type TProfile = {
   phoneCode?: string
   phoneNumber?: string
   address?: string
-  createdAt: string
-  updatedAt: string
-  deletedAt?: string
-  isDeleted?: boolean
 }
