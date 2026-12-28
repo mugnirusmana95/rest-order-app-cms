@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 
-import { useIsAuthed } from '~/stores/auth'
+import { useIsAuthed } from '~/features/auth/hook'
 
 import Sidebar from '~/components/sidebar'
 import Themebar from '~/components/themebar'

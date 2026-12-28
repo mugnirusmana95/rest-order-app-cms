@@ -21,5 +21,3 @@ export const useAuthStore = createStore<AuthState>(
     },
   },
 )
-
-export const useIsAuthed = () => useAuthStore((s) => !!s.auth)

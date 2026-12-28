@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { useIsAuthed } from '~/stores/auth'
+
+import { useIsAuthed } from '~/features/auth/hook'
 
 const UnauthLayout = () => {
   const isAuth = useIsAuthed()

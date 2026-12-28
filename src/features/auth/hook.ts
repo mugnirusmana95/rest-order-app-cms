@@ -29,3 +29,5 @@ export const useLogout = () => {
     },
   })
 }
+
+export const useIsAuthed = () => useAuthStore((s) => !!s.auth)
