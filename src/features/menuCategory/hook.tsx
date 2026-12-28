@@ -5,9 +5,10 @@ import { toast } from 'sonner'
 import { defaultPagination } from '~/lib/api-types'
 import { useMenuCategoryStore } from '~/stores/menuCategory'
 import { menuCategoryApi } from '~/features/menuCategory/api'
-import type { TFilterMenuCategorySchema, TCreateMenuCategorySchema, TUpdateMenuCategorySchema } from '~/validators/menuCategory'
+import type { TFilterSchema } from '~/validators/global'
+import type { TCreateMenuCategorySchema, TUpdateMenuCategorySchema } from '~/validators/menuCategory'
 
-export const useGetListMenuCategory = (params: TFilterMenuCategorySchema) => {
+export const useGetListMenuCategory = (params: TFilterSchema) => {
   const setPagination = useMenuCategoryStore((s) => s.setPagination)
   const setData = useMenuCategoryStore((s) => s.setData)
   const query = useQuery({

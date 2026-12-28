@@ -23,6 +23,7 @@ export type FormSelectProps<T, V = unknown> = {
   value?: V | null
   onChange?: (value: V | null, item: T | null) => void
   onSearch?: (value: string) => void
+  onOpen?: () => void
   onEndScroll?: () => void
   hasMore?: boolean
   scrollThreshold?: number
@@ -52,6 +53,7 @@ const BaseSelect = <T, V = unknown>({
   value,
   onChange,
   onSearch,
+  onOpen,
   onEndScroll,
   hasMore = true,
   scrollThreshold = 24,
@@ -80,7 +82,12 @@ const BaseSelect = <T, V = unknown>({
 
   const { refs, floatingStyles } = useFloating({
     open,
-    onOpenChange: setOpen,
+    onOpenChange: (nextOpen) => {
+      setOpen(nextOpen)
+      if (nextOpen) {
+        onOpen?.()
+      }
+    },
     placement: optionPosition === 'top' ? 'top-start' : 'bottom-start',
     whileElementsMounted: autoUpdate,
     middleware: [
@@ -137,8 +144,12 @@ const BaseSelect = <T, V = unknown>({
 
   const toggle = () => {
     if (disabled) return
-    if (open) close()
-    else setOpen(true)
+    if (open) {
+      close()
+    } else {
+      setOpen(true)
+      onOpen?.()
+    }
   }
 
   const closeRef = useRef(close)
@@ -232,8 +243,8 @@ const BaseSelect = <T, V = unknown>({
           aria-invalid={!!error}
           tabIndex={disabled ? -1 : 0}
           className={`flex h-9 w-full flex-row items-stretch overflow-hidden rounded border bg-theme-surface outline-none transition-colors duration-300 ${error
-            ? 'border-danger animate-shake'
-            : 'border-theme-border hover:border-theme-accent focus:border-theme-accent'
+              ? 'border-danger animate-shake'
+              : 'border-theme-border hover:border-theme-accent focus:border-theme-accent'
             } ${disabled
               ? 'cursor-not-allowed bg-theme-hover opacity-60'
               : 'cursor-pointer'
@@ -322,10 +333,10 @@ const BaseSelect = <T, V = unknown>({
                           role="option"
                           aria-selected={isSelected}
                           className={`rounded border p-2 transition-colors duration-300 ${isDisabled
-                            ? 'cursor-not-allowed select-none border-theme-border-subtle bg-theme-hover text-theme-text-muted opacity-60'
-                            : isSelected
-                              ? 'cursor-pointer border-theme-accent bg-theme-accent-soft font-medium text-theme-accent'
-                              : 'cursor-pointer border-theme-border-subtle bg-theme-surface text-theme-text hover:border-theme-accent hover:bg-theme-hover'
+                              ? 'cursor-not-allowed select-none border-theme-border-subtle bg-theme-hover text-theme-text-muted opacity-60'
+                              : isSelected
+                                ? 'cursor-pointer border-theme-accent bg-theme-accent-soft font-medium text-theme-accent'
+                                : 'cursor-pointer border-theme-border-subtle bg-theme-surface text-theme-text hover:border-theme-accent hover:bg-theme-hover'
                             }`}
                           onClick={() => {
                             if (!isDisabled) handleSelect(item)

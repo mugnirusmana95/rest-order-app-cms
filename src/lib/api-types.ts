@@ -16,6 +16,17 @@ export const defaultPagination = {
   hasNextPage: false
 }
 
+export const defaultFilter = {
+  page: 1,
+  limit: 10,
+  search: undefined,
+  menuMetaId: undefined,
+  menuCategoryId: undefined,
+  withoutIds: undefined,
+  isActive: undefined,
+  orderBy: undefined
+}
+
 export type ApiPagination = {
   page: number
   limit: number

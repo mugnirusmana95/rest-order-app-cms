@@ -27,6 +27,7 @@ export type FormSelectMenuCategoryProps<
   isActive?: TFilterMenuCategorySchema['isActive']
   orderBy?: TFilterMenuCategorySchema['orderBy']
   enabled?: boolean
+  withoutIds?: string[]
 }
 
 const defaultSetLabel = (item: TMenuCategory) => item.name
@@ -40,6 +41,7 @@ export function FormSelectMenuCategory<
   control,
   error,
   onChange,
+  onOpen,
   loading = false,
   isLoading = false,
   limit = 10,
@@ -49,9 +51,13 @@ export function FormSelectMenuCategory<
   placeholder = 'Select Menu Category',
   setLabel = defaultSetLabel,
   setValue = defaultSetValue,
+  withoutIds = [],
   ...props
 }: FormSelectMenuCategoryProps<TFieldValues, TName>) {
+  const selectedIds: string = useMemo(() => withoutIds.join(','), [withoutIds])
+
   const [search, setSearch] = useState('')
+  const [hasOpened, setHasOpened] = useState(false)
 
   const {
     data,
@@ -59,8 +65,12 @@ export function FormSelectMenuCategory<
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
+    refetch,
   } = useInfiniteQuery({
-    queryKey: ['select-menu-category', { limit, search, isActive, orderBy }],
+    queryKey: [
+      'select-menu-category',
+      { limit, search, isActive, orderBy, withoutIds: selectedIds },
+    ],
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
       const response = await menuCategoryApi.list({
@@ -68,6 +78,7 @@ export function FormSelectMenuCategory<
         limit,
         search: search.trim() || undefined,
         isActive,
+        withoutIds: selectedIds,
         orderBy,
       })
       return response?.data
@@ -77,7 +88,8 @@ export function FormSelectMenuCategory<
       if (!pagination?.hasNextPage) return undefined
       return (pagination.page ?? 1) + 1
     },
-    enabled,
+    enabled: enabled && hasOpened,
+    staleTime: Infinity,
   })
 
   const options = useMemo(() => {
@@ -90,7 +102,19 @@ export function FormSelectMenuCategory<
     })
   }, [data])
 
-  const combinedLoading = Boolean(loading || isLoading || isFetching || isFetchingNextPage)
+  const combinedLoading = Boolean(
+    loading || isLoading || isFetching || isFetchingNextPage
+  )
+
+  const handleOpen = () => {
+    if (!hasOpened) {
+      setHasOpened(true)
+      return
+    }
+    if (options.length === 0 && !isFetching && enabled) {
+      refetch()
+    }
+  }
 
   const handleEndScroll = () => {
     if (!hasNextPage || isFetchingNextPage) return
@@ -110,6 +134,10 @@ export function FormSelectMenuCategory<
     setValue: setValue as unknown as FormSelectProps<TMenuCategory, TMenuCategory>['setValue'],
     onSearch: setSearch,
     onEndScroll: handleEndScroll,
+    onOpen: () => {
+      handleOpen()
+      onOpen?.()
+    },
   }
 
   if (control && name) {

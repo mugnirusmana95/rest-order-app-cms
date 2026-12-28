@@ -18,6 +18,7 @@ const filterSchema = z.object({
     id: z.string().nullable().optional(),
     name: z.string().nullable().optional()
   }).optional().nullable(),
+  withoutIds: z.string().nullable().optional(),
   isActive: z.preprocess(
     (val) => (typeof val === 'boolean' ? val : val === 'true' ? true : val === 'false' ? false : undefined),
     z.boolean('Status satus must be a boolean')

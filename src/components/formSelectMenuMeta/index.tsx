@@ -32,19 +32,11 @@ export type FormSelectMenuMetaProps<
 }
 
 const optionsList = (data: TMenuMetaOption[]) => {
-  let result = ''
-  data.map((val, index) => {
-    const isLast = (index + 1) === data.length
-    if (isLast) {
-      result += `${val.name}`
-    } else {
-      result += `${val.name}, `
-    }
-  })
-  return result
+  return data.map((val) => val.name).join(', ')
 }
 
-const defaultSetLabel = (item: TMenuMeta) => `${item.name} = ${optionsList(item.menuMetaOptions)}`
+const defaultSetLabel = (item: TMenuMeta) =>
+  `${item.name} = ${optionsList(item.menuMetaOptions)}`
 const defaultSetValue = (item: TMenuMeta) => item.id
 
 export function FormSelectMenuMeta<
@@ -55,6 +47,7 @@ export function FormSelectMenuMeta<
   control,
   error,
   onChange,
+  onOpen,
   loading = false,
   isLoading = false,
   limit = 10,
@@ -70,6 +63,7 @@ export function FormSelectMenuMeta<
   const selectedIds: string = useMemo(() => withoutIds.join(','), [withoutIds])
 
   const [search, setSearch] = useState('')
+  const [hasOpened, setHasOpened] = useState(false)
 
   const {
     data,
@@ -77,8 +71,12 @@ export function FormSelectMenuMeta<
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
+    refetch,
   } = useInfiniteQuery({
-    queryKey: ['select-menu-meta', { limit, search, isActive, orderBy }],
+    queryKey: [
+      'select-menu-meta',
+      { limit, search, isActive, orderBy, withoutIds: selectedIds },
+    ],
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
       const response = await menuMetaApi.list({
@@ -96,7 +94,8 @@ export function FormSelectMenuMeta<
       if (!pagination?.hasNextPage) return undefined
       return (pagination.page ?? 1) + 1
     },
-    enabled,
+    enabled: enabled && hasOpened,
+    staleTime: Infinity,
   })
 
   const options = useMemo(() => {
@@ -109,7 +108,19 @@ export function FormSelectMenuMeta<
     })
   }, [data])
 
-  const combinedLoading = Boolean(loading || isLoading || isFetching || isFetchingNextPage)
+  const combinedLoading = Boolean(
+    loading || isLoading || isFetching || isFetchingNextPage
+  )
+
+  const handleOpen = () => {
+    if (!hasOpened) {
+      setHasOpened(true)
+      return
+    }
+    if (options.length === 0 && !isFetching && enabled) {
+      refetch()
+    }
+  }
 
   const handleEndScroll = () => {
     if (!hasNextPage || isFetchingNextPage) return
@@ -129,6 +140,10 @@ export function FormSelectMenuMeta<
     setValue: setValue as unknown as FormSelectProps<TMenuMeta, TMenuMeta>['setValue'],
     onSearch: setSearch,
     onEndScroll: handleEndScroll,
+    onOpen: () => {
+      handleOpen()
+      onOpen?.()
+    },
   }
 
   if (control && name) {
