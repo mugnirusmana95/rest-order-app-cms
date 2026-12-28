@@ -1,5 +1,8 @@
 import DashboardPage from '~/pages/auth/dashboard'
 import ProfilePage from '~/pages/auth/profile'
+
+import ListFeaturePage from '~/pages/auth/master/access-management/feature'
+
 import ListMenuCategoryPage from '~/pages/auth/master/menu-management/menuCategory'
 import FormMenuCategoryPage from '~/pages/auth/master/menu-management/menuCategory/form'
 import ListMenuMetaPage from '~/pages/auth/master/menu-management/menuMeta'
@@ -14,6 +17,8 @@ import UpdateMenuConfigurationPage from '~/pages/auth/master/menu-management/men
 export const authRoute = [
   { path: '/dashboard', element: <DashboardPage /> },
   { path: '/profile', element: <ProfilePage /> },
+
+  { path: '/master/access-management/feature', element: <ListFeaturePage /> },
 
   { path: '/master/menu-management/menu-category', element: <ListMenuCategoryPage /> },
   { path: '/master/menu-management/menu-category/create', element: <FormMenuCategoryPage /> },

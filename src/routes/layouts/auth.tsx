@@ -7,12 +7,19 @@ import Sidebar from '~/components/sidebar'
 import Themebar from '~/components/themebar'
 import Header from '~/components/header'
 
+import { useFeatureStore } from '~/stores/feature'
+
 import { useMenuCategoryStore } from '~/stores/menuCategory'
 import { useMenuMetaStore } from '~/stores/menuMeta'
 import { useMenuMetaOptionStore } from '~/stores/menuMetaOption'
 import { useMenuStore } from '~/stores/menu'
+import { useMenuConfigurationStore } from '~/stores/menuConfiguration'
 
 const FILTER_GUARDS = [
+  {
+    prefis: '/master/access-management/feature',
+    reset: () => useFeatureStore.getState().clearState(),
+  },
   {
     prefix: '/master/menu-management/menu-category',
     reset: () => useMenuCategoryStore.getState().clearState(),
@@ -28,6 +35,10 @@ const FILTER_GUARDS = [
   {
     prefix: '/master/menu-management/menu',
     reset: () => useMenuStore.getState().clearState(),
+  },
+  {
+    prefix: '/master/menu-management/menu-configuration',
+    reset: () => useMenuConfigurationStore.getState().clearState(),
   }
 ]
 

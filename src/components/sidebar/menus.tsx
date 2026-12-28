@@ -29,6 +29,63 @@ export const useListMenu = (): TMenu[] => {
       label: 'Master',
       icon: CiDatabase,
       children: [
+        // {
+        //   id: 'region-management',
+        //   label: 'Region Management',
+        //   children: [
+        //     {
+        //       id: 'country-management',
+        //       label: 'Country',
+        //       path: "/master/region-management/country"
+        //     },
+        //     {
+        //       id: 'province-management',
+        //       label: 'Province',
+        //       path: "/master/region-management/province"
+        //     },
+        //     {
+        //       id: 'city-management',
+        //       label: 'City',
+        //       path: "/master/region-management/city"
+        //     },
+        //     {
+        //       id: 'district-management',
+        //       label: 'District',
+        //       path: "/master/region-management/district"
+        //     },
+        //     {
+        //       id: 'village-management',
+        //       label: 'Village',
+        //       path: "/master/region-management/village"
+        //     },
+        //     {
+        //       id: 'zipcode-management',
+        //       label: 'ZipCode',
+        //       path: "/master/region-management/zipcode"
+        //     }
+        //   ]
+        // }
+        {
+          id: 'access-management',
+          label: 'Access Management',
+          children: [
+            {
+              id: 'permission-management',
+              label: 'Permission Management',
+              path: "/master/access-management/permission"
+            },
+            {
+              id: 'feature-management',
+              label: 'Feature Management',
+              path: "/master/access-management/feature"
+            },
+            {
+              id: 'role-management',
+              label: 'Role Management',
+              path: "/master/access-management/role"
+            }
+          ]
+        },
         {
           id: 'menu-management',
           label: 'Menu Management',

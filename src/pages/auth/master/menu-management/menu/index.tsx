@@ -28,7 +28,7 @@ import {
   // useDeleteMenu
 } from '~/features/menu/hook'
 
-import { type TFilterMenuSchema } from '~/validators/menu'
+import { type TFilterSchema } from '~/validators/global'
 
 const ListMenuPage = () => {
   const navigate = useNavigate()
@@ -41,7 +41,7 @@ const ListMenuPage = () => {
 
   const { isFetching } = useGetListMenu(filterFormatted)
 
-  const form = useForm<TFilterMenuSchema>({
+  const form = useForm<TFilterSchema>({
     defaultValues: {
       search: '',
       menuCategoryId: undefined,
@@ -73,7 +73,7 @@ const ListMenuPage = () => {
     })
   }
 
-  const onSubmit = (data: TFilterMenuSchema) => {
+  const onSubmit = (data: TFilterSchema) => {
     setMenuFilter({
       ...menuData.filter,
       page: 1,
@@ -179,11 +179,11 @@ const ListMenuPage = () => {
   return (
     <div className="flex w-full flex-col gap-5">
       <Breadcrumb
-        title={'Menu '}
-        subtitle={'Menu  management'}
+        title={'Menu'}
+        subtitle={'Menu management'}
         data={
           [
-            { title: 'Menu ' }
+            { title: 'Menu' }
           ]
         }
       />

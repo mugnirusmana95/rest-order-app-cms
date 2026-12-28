@@ -5,9 +5,10 @@ import { toast } from 'sonner'
 import { defaultPagination } from '~/lib/api-types'
 import { useMenuStore } from '~/stores/menu'
 import { menuApi } from '~/features/menu/api'
-import type { TFilterMenuPayload, TCreateMenuPayload, TUpdateMenuPayload } from '~/validators/menu'
+import type { TFilterPayload } from '~/validators/global'
+import type { TCreateMenuPayload, TUpdateMenuPayload } from '~/validators/menu'
 
-export const useGetListMenu = (params: TFilterMenuPayload) => {
+export const useGetListMenu = (params: TFilterPayload) => {
   const setPagination = useMenuStore((s) => s.setPagination)
   const setData = useMenuStore((s) => s.setData)
 
