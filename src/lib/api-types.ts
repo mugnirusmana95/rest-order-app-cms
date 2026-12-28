@@ -24,6 +24,9 @@ export const defaultFilter = {
   menuCategoryId: undefined,
   withoutIds: undefined,
   isActive: undefined,
+  date: undefined,
+  startDate: undefined,
+  endDate: undefined,
   orderBy: undefined
 }
 

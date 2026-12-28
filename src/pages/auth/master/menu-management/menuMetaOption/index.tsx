@@ -114,7 +114,7 @@ const ListMenuMetaOptionPage = () => {
         header: 'Sequence',
         sortable: true,
         value: 'sequence',
-        alignment: { header: { horizontal: 'right' } },
+        alignment: { content: { horizontal: 'right' } },
         width: {
           value: 1,
           type: '%'
@@ -125,14 +125,14 @@ const ListMenuMetaOptionPage = () => {
         header: 'Additional Price',
         sortable: true,
         value: 'additionalPrice',
-        alignment: { header: { horizontal: 'right' } },
+        alignment: { content: { horizontal: 'right' } },
         customRender: (val) => `Rp${formatNumber(val.additionalPrice)}`
       },
       {
         id: 'isActive',
         header: 'Status',
         value: 'isActive',
-        alignment: { header: { horizontal: 'middle' } },
+        alignment: { content: { horizontal: 'middle' } },
         customRender: (val) => {
           if (val.isActive) {
             return <Badge variant="success">Active</Badge>

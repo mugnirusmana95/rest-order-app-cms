@@ -71,18 +71,23 @@ export const useListMenu = (): TMenu[] => {
           children: [
             {
               id: 'permission-management',
-              label: 'Permission Management',
+              label: 'Permission',
               path: "/master/access-management/permission"
             },
             {
               id: 'feature-management',
-              label: 'Feature Management',
+              label: 'Feature',
               path: "/master/access-management/feature"
             },
             {
               id: 'role-management',
-              label: 'Role Management',
+              label: 'Role',
               path: "/master/access-management/role"
+            },
+            {
+              id: 'role-permission-management',
+              label: 'Role Permission',
+              path: "/master/access-management/role-permission"
             }
           ]
         },

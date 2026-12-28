@@ -148,7 +148,7 @@ const ListRolePage = () => {
       />
 
       <div className="w-full flex flex-row justify-end">
-        <Tooltip label="Add New Role ">
+        <Tooltip label="Add New Role">
           <Button
             label={(
               <div className="flex flex-row gap-1">

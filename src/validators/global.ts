@@ -23,6 +23,9 @@ const filterSchema = z.object({
     (val) => (typeof val === 'boolean' ? val : val === 'true' ? true : val === 'false' ? false : undefined),
     z.boolean('Status satus must be a boolean')
   ).nullable().optional(),
+  date: z.date().optional().nullable(),
+  startDate: z.date().optional().nullable(),
+  endDate: z.date().optional().nullable(),
   orderBy: z.string().nullable().optional()
 })
 

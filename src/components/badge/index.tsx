@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-type BadgeVariant = 'default' | 'outline' | 'muted' | 'primary' | 'success' | 'warning' | 'danger'
+export type BadgeVariant = 'default' | 'outline' | 'muted' | 'primary' | 'success' | 'warning' | 'danger'
 type BadgeSize = 'sm' | 'md' | 'lg'
 
 type BadgeProps = {
