@@ -24,7 +24,7 @@ import {
   useDeleteMenuMetaOption
 } from '~/features/menuMetaOption/hook'
 
-import { type TFilterMenuMetaOptionSchema } from '~/validators/menuMetaOption'
+import { type TFilterSchema } from '~/validators/global'
 
 const ListMenuMetaOptionPage = () => {
   const navigate = useNavigate()
@@ -39,7 +39,7 @@ const ListMenuMetaOptionPage = () => {
   const { isFetching } = useGetListMenuMetaOption(menuMetaOptionData?.filter)
   const { mutate: deleteMenuMetaOption, isPending: isDeleting } = useDeleteMenuMetaOption()
 
-  const form = useForm<TFilterMenuMetaOptionSchema>({
+  const form = useForm<TFilterSchema>({
     defaultValues: {
       search: '',
       isActive: undefined
@@ -68,7 +68,7 @@ const ListMenuMetaOptionPage = () => {
     })
   }
 
-  const onSubmit = (data: TFilterMenuMetaOptionSchema) => {
+  const onSubmit = (data: TFilterSchema) => {
     setMenuMetaOptionFilter({
       ...menuMetaOptionData.filter,
       page: 1,
