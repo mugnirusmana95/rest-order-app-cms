@@ -3,8 +3,7 @@ import moment from 'moment'
 import { useForm, FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 
-import { formatOrderBy, parseOrderBy } from '~/lib/parseOrderBy'
-import { formatNumber } from '~/lib/transformer'
+import { formatNumber, formatOrderBy, parseOrderBy } from '~/lib/transformer'
 
 import Card from '~/components/card'
 import Breadcrumb from '~/components/breadcrumb'
@@ -25,7 +24,7 @@ import {
   // useDeleteMenuMeta
 } from '~/features/menuMeta/hook'
 
-import { type TFilterMenuMetaSchema } from '~/validators/menuMeta'
+import { type TFilterSchema } from '~/validators/global'
 
 const ListMenuMetaPage = () => {
   const navigate = useNavigate()
@@ -37,7 +36,7 @@ const ListMenuMetaPage = () => {
 
   const { isFetching } = useGetListMenuMeta(menuMetaData?.filter)
 
-  const form = useForm<TFilterMenuMetaSchema>({
+  const form = useForm<TFilterSchema>({
     defaultValues: {
       search: '',
       isActive: undefined
@@ -66,7 +65,7 @@ const ListMenuMetaPage = () => {
     })
   }
 
-  const onSubmit = (data: TFilterMenuMetaSchema) => {
+  const onSubmit = (data: TFilterSchema) => {
     setMenuMetaFilter({
       ...menuMetaData.filter,
       page: 1,

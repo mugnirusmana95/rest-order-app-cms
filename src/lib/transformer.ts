@@ -1,3 +1,5 @@
+import { type TSortInput } from '~/components/table'
+
 export const slugify = (text: string): string => {
   if (!text) return ''
 
@@ -36,4 +38,21 @@ export const calculatePercent = (
 
   const discount = ((base - real) / base) * 100
   return round ? Math.round(discount) : Number(discount.toFixed(2))
+}
+
+export const formatOrderBy = (payload: TSortInput[]): string => {
+  if (!payload?.length) return ''
+  return payload.map((item) => `${item.column},${item.value}`).join('|')
+}
+
+export const parseOrderBy = (payload?: string): TSortInput[] => {
+  if (!payload) return []
+
+  return payload
+    .split('|')
+    .filter(Boolean)
+    .map((item) => {
+      const [column, value] = item.split(',')
+      return { column, value } as TSortInput
+    })
 }

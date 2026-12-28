@@ -4,8 +4,7 @@ import { useForm, FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { CiCalendar, CiTimer } from "react-icons/ci"
 
-import { formatOrderBy, parseOrderBy } from '~/lib/parseOrderBy'
-import { formatNumber, calculatePercent } from '~/lib/transformer'
+import { formatNumber, calculatePercent, formatOrderBy, parseOrderBy } from '~/lib/transformer'
 
 import Card from '~/components/card'
 import Breadcrumb from '~/components/breadcrumb'
@@ -27,7 +26,7 @@ import {
   useGetListMenuConfiguration,
 } from '~/features/menuConfiguration/hook'
 
-import { type TFilterMenuSchema } from '~/validators/menu'
+import { type TFilterSchema } from '~/validators/global'
 
 const ListMenuPage = () => {
   const navigate = useNavigate()
@@ -40,7 +39,7 @@ const ListMenuPage = () => {
 
   const { isFetching } = useGetListMenuConfiguration(filterFormatted)
 
-  const form = useForm<TFilterMenuSchema>({
+  const form = useForm<TFilterSchema>({
     defaultValues: {
       search: '',
       menuCategoryId: undefined,
@@ -72,7 +71,7 @@ const ListMenuPage = () => {
     })
   }
 
-  const onSubmit = (data: TFilterMenuSchema) => {
+  const onSubmit = (data: TFilterSchema) => {
     setMenuFilter({
       ...menuData.filter,
       page: 1,
