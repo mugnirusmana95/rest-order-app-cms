@@ -5,6 +5,8 @@ import ListFeaturePage from '~/pages/auth/master/access-management/feature'
 
 import ListPermissionPage from '~/pages/auth/master/access-management/permission'
 
+import ListRolePage from '~/pages/auth/master/access-management/role'
+
 import ListMenuCategoryPage from '~/pages/auth/master/menu-management/menuCategory'
 import FormMenuCategoryPage from '~/pages/auth/master/menu-management/menuCategory/form'
 import ListMenuMetaPage from '~/pages/auth/master/menu-management/menuMeta'
@@ -23,6 +25,8 @@ export const authRoute = [
   { path: '/master/access-management/permission', element: <ListPermissionPage /> },
 
   { path: '/master/access-management/feature', element: <ListFeaturePage /> },
+
+  { path: '/master/access-management/role', element: <ListRolePage /> },
 
   { path: '/master/menu-management/menu-category', element: <ListMenuCategoryPage /> },
   { path: '/master/menu-management/menu-category/create', element: <FormMenuCategoryPage /> },
