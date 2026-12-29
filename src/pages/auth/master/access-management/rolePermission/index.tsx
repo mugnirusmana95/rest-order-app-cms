@@ -211,7 +211,7 @@ const ListRolePermissionPage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <ActionButton onClick={() => navigate(`/master/role-management/role/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  <ActionButton onClick={() => navigate(`/master/access-management/role-permission/update?roleId=${item.id}`)} type="edit" tooltip="Ubah" />
                 </div>
               )
             }}

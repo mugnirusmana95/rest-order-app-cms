@@ -11,4 +11,5 @@ export type TLogin = {
   updatedAt: string
   role: TRole
   profile: TProfile
+  rolePermissions: string[]
 }

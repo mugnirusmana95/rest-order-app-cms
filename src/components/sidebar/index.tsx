@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useLocation } from 'react-router'
 import { FaPlus } from 'react-icons/fa6'
 import { IoCloseOutline } from 'react-icons/io5'
@@ -7,6 +7,7 @@ import { useClickOutside } from '~/hooks/useClickOutside'
 import { useListMenu } from '~/components/sidebar/menus'
 import type { TChildMenu, TMenu } from '~/components/sidebar/menus'
 import SubMenu from '~/components/sidebar/subMenu'
+import { useAuthStore } from '~/stores/auth'
 
 type TSidebarProps = {
   mobileOpen?: boolean
@@ -17,18 +18,68 @@ const isHoverDevice = () =>
   typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches
 
 const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
+  const auth = useAuthStore((s) => s.auth)
+
+  const isSuperadmin = useMemo(() => {
+    return auth?.role?.code === 'su'
+  }, [auth])
+
+  const rolePermissionSet = useMemo(() => {
+    return new Set<string>(auth?.rolePermissions ?? [])
+  }, [auth])
+
   const [showSidebar, setShowSidebar] = useState(false)
   const [selectedMenu, setSelectedMenu] = useState<TMenu | null>(null)
 
-  const menus = useListMenu()
+  const rawMenus = useListMenu()
   const location = useLocation()
+
+  // Filter menu berdasarkan rolePermissions secara rekursif
+  const menus = useMemo(() => {
+    if (isSuperadmin) return rawMenus
+
+    const filterItems = <T extends TChildMenu>(items: T[]): T[] => {
+      return items.reduce<T[]>((acc, item) => {
+        const hasChildrenProp =
+          Array.isArray(item.children) && item.children.length > 0
+
+        if (hasChildrenProp) {
+          const filteredChildren = filterItems(item.children!)
+
+          // Render parent hanya jika minimal ada 1 child yang lolos filter
+          if (filteredChildren.length > 0) {
+            acc.push({
+              ...item,
+              children: filteredChildren,
+            })
+          }
+
+          return acc
+        }
+
+        // Leaf menu (tanpa children / children kosong):
+        // Jika tidak ada permission -> selalu render
+        // Jika ada permission -> cek ke rolePermissionSet
+        const hasAccess =
+          !item.permission || rolePermissionSet.has(item.permission)
+
+        if (hasAccess) {
+          acc.push(item)
+        }
+
+        return acc
+      }, [])
+    }
+
+    return filterItems(rawMenus)
+  }, [rawMenus, isSuperadmin, rolePermissionSet])
 
   const sidebarRef = useClickOutside<HTMLDivElement>(
     () => setShowSidebar(false),
     {
       enabled: showSidebar,
       escape: true,
-    },
+    }
   )
 
   const getTotalBadge = (menu: TChildMenu): number => {
@@ -72,10 +123,12 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
 
   useEffect(() => {
     const activeMenu = menus.find((menu) => isActiveMenu(menu))
-    setSelectedMenu(activeMenu ?? menus[0] ?? null)
+    const nextMenu = activeMenu ?? menus[0] ?? null
+
+    setSelectedMenu((prev) => (prev?.id === nextMenu?.id ? prev : nextMenu))
     setShowSidebar(false)
     onCloseMobile?.()
-  }, [location.pathname])
+  }, [location.pathname, menus])
 
   useEffect(() => {
     if (!mobileOpen) return
@@ -104,13 +157,15 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
     menus.map((menu) => {
       const Icon = menu.icon
       const active = isActiveMenu(menu)
-      const focused = (showSidebar || mobileOpen) && selectedMenu?.id === menu.id
+      const focused =
+        (showSidebar || mobileOpen) && selectedMenu?.id === menu.id
       const hasChildren = Boolean(menu.children?.length)
       const hasBadge = getTotalBadge(menu) > 0
 
       return (
         <button
           type="button"
+          key={menu.id}
           aria-label={menu.label}
           onClick={() => handleSelectMenu(menu)}
           onMouseEnter={() => handleHoverMenu(menu)}
@@ -251,7 +306,11 @@ const Sidebar = ({ mobileOpen = false, onCloseMobile }: TSidebarProps) => {
         >
           <div className="w-13 h-full bg-theme-rail flex flex-col gap-5 p-2 text-theme-rail-active border-r border-theme-border-subtle transition-colors duration-300">
             <div className="w-full min-h-10 flex items-center justify-center font-bold">
-              <img src="/vite.png" alt="logo" className="w-6 h-6 object-contain" />
+              <img
+                src="/vite.png"
+                alt="logo"
+                className="w-6 h-6 object-contain"
+              />
             </div>
 
             <div className="w-full flex flex-col gap-4 items-center overflow-y-auto no-scrollbar">

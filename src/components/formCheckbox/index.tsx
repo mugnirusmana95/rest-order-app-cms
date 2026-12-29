@@ -17,7 +17,8 @@ type FormCheckboxProps = Omit<
 > & {
   circle?: boolean
   name?: string
-  label?: string
+  label?: React.ReactNode
+  labelInvert?: boolean
   error?: string
   checked?: boolean
   theme?: TCheckboxTheme
@@ -61,6 +62,7 @@ const themeClasses: Record<TCheckboxTheme, { checked: string; hover: string; che
 const BaseCheckbox = ({
   name,
   label,
+  labelInvert = false,
   error,
   checked = false,
   disabled = false,
@@ -85,8 +87,7 @@ const BaseCheckbox = ({
     <div className="flex flex-col gap-1">
       <label
         htmlFor={id}
-        className={`flex w-fit items-center gap-2 ${disabled ? 'cursor-default' : 'cursor-pointer'
-          }`}
+        className={`flex w-fit items-center gap-2 ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
       >
         <div
           className={`relative flex h-5 w-5 shrink-0 items-center justify-center ${circle ? 'rounded-full' : 'rounded'} border transition-colors duration-300 focus-within:ring-2 focus-within:ring-theme-accent/40 ${checkboxClass
@@ -119,7 +120,9 @@ const BaseCheckbox = ({
               ? 'text-theme-text-muted'
               : error
                 ? 'text-danger'
-                : 'text-theme-text'
+                : labelInvert
+                  ? 'text-theme-text-invert dark:text-theme-text'
+                  : 'text-theme-text'
               }`}
           >
             {label}{' '}

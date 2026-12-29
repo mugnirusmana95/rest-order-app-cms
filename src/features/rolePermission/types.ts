@@ -1,10 +1,16 @@
 import { type TGlobal } from '~/lib/api-types'
-// import { type TFeature } from '~/features/feature/types'
-// import { type TPermission } from '~/features/permission/types'
+
+type TAction = {
+  code: string,
+  featureActionId: string,
+  isActive: boolean,
+  name: string
+}
 
 export type TRolePermission = TGlobal & {
-  roleId: string
-  featurePermissionId: string
+  code: string
+  featureId: string
   isActive: boolean
-  featurePermission?: string
+  name: string
+  actions: TAction[]
 }

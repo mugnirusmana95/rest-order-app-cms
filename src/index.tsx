@@ -9,6 +9,7 @@ import { queryClient } from '~/lib/query-client'
 
 import { useThemeStore } from '~/stores/theme'
 
+import './css/custom.css'
 import './css/index.css'
 
 const AppToaster = () => {

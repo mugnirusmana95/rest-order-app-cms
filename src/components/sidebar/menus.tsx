@@ -1,4 +1,5 @@
 
+import { useMemo } from 'react'
 import type { IconType } from 'react-icons'
 import { CiViewTable, CiDatabase, CiSettings } from 'react-icons/ci'
 import { GrTransaction } from "react-icons/gr"
@@ -17,7 +18,7 @@ export type TMenu = TChildMenu & {
 }
 
 export const useListMenu = (): TMenu[] => {
-  return [
+  return useMemo(() => [
     {
       id: 'dashboard',
       label: 'Dashboard',
@@ -36,32 +37,38 @@ export const useListMenu = (): TMenu[] => {
         //     {
         //       id: 'country-management',
         //       label: 'Country',
-        //       path: "/master/region-management/country"
+        //       path: "/master/region-management/country",
+        //       permission: 'country.index'
         //     },
         //     {
         //       id: 'province-management',
         //       label: 'Province',
-        //       path: "/master/region-management/province"
+        //       path: "/master/region-management/province",
+        //       permission: 'province.index'
         //     },
         //     {
         //       id: 'city-management',
         //       label: 'City',
-        //       path: "/master/region-management/city"
+        //       path: "/master/region-management/city",
+        //       permission: 'city.index'
         //     },
         //     {
         //       id: 'district-management',
         //       label: 'District',
-        //       path: "/master/region-management/district"
+        //       path: "/master/region-management/district",
+        //       permission: 'district.index'
         //     },
         //     {
         //       id: 'village-management',
         //       label: 'Village',
-        //       path: "/master/region-management/village"
+        //       path: "/master/region-management/village",
+        //       permission: 'village.index'
         //     },
         //     {
         //       id: 'zipcode-management',
         //       label: 'ZipCode',
-        //       path: "/master/region-management/zipcode"
+        //       path: "/master/region-management/zipcode",
+        //       permission: 'zipcode.index'
         //     }
         //   ]
         // }
@@ -72,22 +79,26 @@ export const useListMenu = (): TMenu[] => {
             {
               id: 'permission-management',
               label: 'Permission',
-              path: "/master/access-management/permission"
+              path: "/master/access-management/permission",
+              permission: 'permission.index'
             },
             {
               id: 'feature-management',
               label: 'Feature',
-              path: "/master/access-management/feature"
+              path: "/master/access-management/feature",
+              permission: 'feature.index'
             },
             {
               id: 'role-management',
               label: 'Role',
-              path: "/master/access-management/role"
+              path: "/master/access-management/role",
+              permission: 'role.index'
             },
             {
               id: 'role-permission-management',
               label: 'Role Permission',
-              path: "/master/access-management/role-permission"
+              path: "/master/access-management/role-permission",
+              permission: 'rolepermission.index'
             }
           ]
         },
@@ -97,28 +108,33 @@ export const useListMenu = (): TMenu[] => {
           children: [
             {
               id: 'menu-category',
-              label: 'Menu Cetegory',
+              label: 'Menu Category',
               path: '/master/menu-management/menu-category',
+              permission: 'menucategory.index'
             },
             {
               id: 'menu-meta',
               label: 'Menu Meta',
               path: '/master/menu-management/menu-meta',
+              permission: 'menumeta.index'
             },
             {
               id: 'menu-option',
               label: 'Menu Meta Options',
               path: '/master/menu-management/menu-meta-option',
+              permission: 'menumetaoption.index'
             },
             {
               id: 'menu',
               label: 'Menu',
               path: '/master/menu-management/menu',
+              permission: 'menu.index'
             },
             {
               id: 'menu-assignment',
               label: 'Menu Configuration',
               path: '/master/menu-management/menu-configuration',
+              permission: 'menuconfiguration.index'
             }
           ]
         }
@@ -132,17 +148,20 @@ export const useListMenu = (): TMenu[] => {
         {
           id: 'orderItem',
           label: 'Order Item',
-          // path: ''
+          // path: '',
+          // permission: 'orderitem.index'
         },
         {
           id: 'orderTransaction',
           label: 'Order Payment',
-          // path: ''
+          // path: '',
+          // permission: 'order.index'
         },
         {
           id: 'orderCall',
           label: 'Waiter Call',
-          // path: ''
+          // path: '',
+          // permission: 'call.index'
         }
       ]
     },
@@ -206,5 +225,5 @@ export const useListMenu = (): TMenu[] => {
     //     },
     //   ],
     // },
-  ]
+  ], [])
 }
