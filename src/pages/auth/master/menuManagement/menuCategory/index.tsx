@@ -166,7 +166,7 @@ const ListMenuCategoryPage = () => {
         }
       />
 
-      <Access access={"menucategory.create"}>
+      <Access permissions={"menucategory.create"}>
         <div className="w-full flex flex-row justify-end">
           <Tooltip label="Add New Menu Category">
             <Button
@@ -224,10 +224,10 @@ const ListMenuCategoryPage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <Access access={["menucategory.view", "menucategory.update"]}>
+                  <Access permissions={["menucategory.view", "menucategory.update"]}>
                     <ActionButton onClick={() => navigate(`/master/menu-management/menu-category/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   </Access>
-                  <Access access={"menucategory.delete"}>
+                  <Access permissions={"menucategory.delete"}>
                     <ActionButton
                       onClick={() => {
                         setSelectedData(item)

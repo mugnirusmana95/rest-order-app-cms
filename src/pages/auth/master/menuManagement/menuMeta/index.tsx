@@ -165,7 +165,7 @@ const ListMenuMetaPage = () => {
         }
       />
 
-      <Access access={"menumeta.create"}>
+      <Access permissions={"menumeta.create"}>
         <div className="w-full flex flex-row justify-end">
           <Tooltip label="Add New Menu Meta">
             <Button
@@ -223,7 +223,7 @@ const ListMenuMetaPage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <Access access={["menumeta.view", "menumeta.update"]}>
+                  <Access permissions={["menumeta.view", "menumeta.update"]}>
                     <ActionButton onClick={() => navigate(`/master/menu-management/menu-meta/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   </Access>
                 </div>

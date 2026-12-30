@@ -2,20 +2,26 @@ import { type ReactNode } from 'react'
 import { useAuthStore } from '~/stores/auth'
 
 export type TAccessProps = {
-  access: string | string[]
+  permissions: string | string[]
   children: ReactNode
+  invert?: boolean
 }
 
-const Access = ({ access, children }: TAccessProps) => {
+const Access = ({ permissions, children, invert = false }: TAccessProps) => {
   const auth = useAuthStore((s) => s.auth)
-  const permissions = auth?.rolePermissions ?? []
+  const userPermissions = auth?.rolePermissions ?? []
   const isSuperadmin = auth?.role?.code === 'su'
 
   const hasAccess = () => {
     if (isSuperadmin) return true
 
-    const requiredAccess = Array.isArray(access) ? access : [access]
-    return requiredAccess.every((item) => permissions.includes(item))
+    const requiredPermissions = Array.isArray(permissions) ? permissions : [permissions]
+
+    if (invert) {
+      return requiredPermissions.every((item) => !userPermissions.includes(item))
+    }
+
+    return requiredPermissions.every((item) => userPermissions.includes(item))
   }
 
   if (!hasAccess()) return null

@@ -221,10 +221,10 @@ const ListMenuMetaOptionPage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <Access access={["menumetaoption.view", "menumetaoption.update"]}>
+                  <Access permissions={["menumetaoption.view", "menumetaoption.update"]}>
                     <ActionButton onClick={() => navigate(`/master/menu-management/menu-meta-option/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   </Access>
-                  <Access access={"menumetaoption.delete"}>
+                  <Access permissions={"menumetaoption.delete"}>
                     <ActionButton
                       onClick={() => {
                         setSelectedData(item)

@@ -148,7 +148,7 @@ const ListFeaturePage = () => {
         }
       />
 
-      <Access access="feature.create">
+      <Access permissions="feature.create">
         <div className="w-full flex flex-row justify-end">
           <Tooltip label="Add New Feature ">
             <Button
@@ -206,7 +206,7 @@ const ListFeaturePage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <Access access={["feature.view", "feature.update"]}>
+                  <Access permissions={["feature.view", "feature.update"]}>
                     <ActionButton onClick={() => navigate(`/master/feature-management/feature/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   </Access>
                 </div>

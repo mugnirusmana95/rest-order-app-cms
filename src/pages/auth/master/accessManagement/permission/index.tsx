@@ -148,7 +148,7 @@ const ListPermissionPage = () => {
         }
       />
 
-      <Access access={"permission.create"}>
+      <Access permissions={"permission.create"}>
         <div className="w-full flex flex-row justify-end">
           <Tooltip label="Add New Permission ">
             <Button
@@ -206,7 +206,7 @@ const ListPermissionPage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <Access access={["permission.view", "permission.update"]}>
+                  <Access permissions={["permission.view", "permission.update"]}>
                     <ActionButton onClick={() => navigate(`/master/permission-management/permission/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   </Access>
                 </div>

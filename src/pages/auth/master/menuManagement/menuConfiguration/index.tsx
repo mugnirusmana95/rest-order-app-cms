@@ -310,7 +310,7 @@ const ListMenuPage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <Access access={["menuconfiguration.view", "menuconfiguration.update"]}>
+                  <Access permissions={["menuconfiguration.view", "menuconfiguration.update"]}>
                     <ActionButton onClick={() => navigate(`/master/menu-management/menu-configuration/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   </Access>
                 </div>

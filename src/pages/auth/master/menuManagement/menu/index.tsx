@@ -188,7 +188,7 @@ const ListMenuPage = () => {
         }
       />
 
-      <Access access={"menu.create"}>
+      <Access permissions={"menu.create"}>
         <div className="w-full flex flex-row justify-end">
           <Tooltip label="Add New Menu ">
             <Button
@@ -254,7 +254,7 @@ const ListMenuPage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <Access access={["menu.view", "menu.update"]}>
+                  <Access permissions={["menu.view", "menu.update"]}>
                     <ActionButton onClick={() => navigate(`/master/menu-management/menu/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   </Access>
                 </div>

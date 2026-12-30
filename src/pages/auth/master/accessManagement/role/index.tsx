@@ -148,7 +148,7 @@ const ListRolePage = () => {
         }
       />
 
-      <Access access={"role.create"}>
+      <Access permissions={"role.create"}>
         <div className="w-full flex flex-row justify-end">
           <Tooltip label="Add New Role">
             <Button
@@ -206,7 +206,7 @@ const ListRolePage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <Access access={["role.view", "role.update"]}>
+                  <Access permissions={["role.view", "role.update"]}>
                     <ActionButton onClick={() => navigate(`/master/role-management/role/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   </Access>
                 </div>
