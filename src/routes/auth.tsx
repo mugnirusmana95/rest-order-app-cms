@@ -1,31 +1,31 @@
 import DashboardPage from '~/pages/auth/dashboard'
 import ProfilePage from '~/pages/auth/profile'
 
-import ListFeaturePage from '~/pages/auth/master/access-management/feature'
+import ListFeaturePage from '~/pages/auth/master/accessManagement/feature'
 
-import ListPermissionPage from '~/pages/auth/master/access-management/permission'
+import ListPermissionPage from '~/pages/auth/master/accessManagement/permission'
 
-import ListRolePage from '~/pages/auth/master/access-management/role'
+import ListRolePage from '~/pages/auth/master/accessManagement/role'
 
-import ListRolePermissionPage from '~/pages/auth/master/access-management/rolePermission'
-import UpdateRolePermissionPage from '~/pages/auth/master/access-management/rolePermission/update'
+import ListRolePermissionPage from '~/pages/auth/master/accessManagement/rolePermission'
+import UpdateRolePermissionPage from '~/pages/auth/master/accessManagement/rolePermission/update'
 
-import ListMenuCategoryPage from '~/pages/auth/master/menu-management/menuCategory'
-import FormMenuCategoryPage from '~/pages/auth/master/menu-management/menuCategory/form'
-import ListMenuMetaPage from '~/pages/auth/master/menu-management/menuMeta'
-import FormMenuMetaPage from '~/pages/auth/master/menu-management/menuMeta/form'
-import ListMenuMetaOptionPage from '~/pages/auth/master/menu-management/menuMetaOption'
-import UpdateMenuMetaOptionPage from '~/pages/auth/master/menu-management/menuMetaOption/update'
-import ListMenuPage from '~/pages/auth/master/menu-management/menu'
-import FormMenuPage from '~/pages/auth/master/menu-management/menu/form'
-import ListMenuConfigurationPage from '~/pages/auth/master/menu-management/menuConfiguration'
-import UpdateMenuConfigurationPage from '~/pages/auth/master/menu-management/menuConfiguration/update'
+import ListMenuCategoryPage from '~/pages/auth/master/menuManagement/menuCategory'
+import FormMenuCategoryPage from '~/pages/auth/master/menuManagement/menuCategory/form'
+import ListMenuMetaPage from '~/pages/auth/master/menuManagement/menuMeta'
+import FormMenuMetaPage from '~/pages/auth/master/menuManagement/menuMeta/form'
+import ListMenuMetaOptionPage from '~/pages/auth/master/menuManagement/menuMetaOption'
+import UpdateMenuMetaOptionPage from '~/pages/auth/master/menuManagement/menuMetaOption/update'
+import ListMenuPage from '~/pages/auth/master/menuManagement/menu'
+import FormMenuPage from '~/pages/auth/master/menuManagement/menu/form'
+import ListMenuConfigurationPage from '~/pages/auth/master/menuManagement/menuConfiguration'
+import UpdateMenuConfigurationPage from '~/pages/auth/master/menuManagement/menuConfiguration/update'
 
 export const authRoute = [
   { path: '/dashboard', element: <DashboardPage /> },
   { path: '/profile', element: <ProfilePage /> },
 
-  { path: '/master/access-management/permission', permissions: 'permissino.index', element: <ListPermissionPage /> },
+  { path: '/master/access-management/permission', permissions: 'permission.index', element: <ListPermissionPage /> },
 
   { path: '/master/access-management/feature', permissions: 'feature.index', element: <ListFeaturePage /> },
 

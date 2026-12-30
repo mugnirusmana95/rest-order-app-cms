@@ -6,6 +6,7 @@ import { CiCalendar, CiTimer } from "react-icons/ci"
 
 import { formatNumber, calculatePercent, formatOrderBy, parseOrderBy } from '~/lib/transformer'
 
+import Access from '~/components/access'
 import Card from '~/components/card'
 import Breadcrumb from '~/components/breadcrumb'
 import Button from '~/components/button'
@@ -309,7 +310,9 @@ const ListMenuPage = () => {
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <ActionButton onClick={() => navigate(`/master/menu-management/menu-configuration/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  <Access access={["menuconfiguration.view", "menuconfiguration.update"]}>
+                    <ActionButton onClick={() => navigate(`/master/menu-management/menu-configuration/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  </Access>
                 </div>
               )
             }}

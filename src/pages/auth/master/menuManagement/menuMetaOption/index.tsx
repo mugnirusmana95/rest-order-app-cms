@@ -3,38 +3,42 @@ import moment from 'moment'
 import { useForm, FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 
-import { formatOrderBy, parseOrderBy } from '~/lib/transformer'
+import { formatNumber, formatOrderBy, parseOrderBy } from '~/lib/transformer'
 
+import Access from '~/components/access'
 import Card from '~/components/card'
 import Breadcrumb from '~/components/breadcrumb'
-import Tooltip from '~/components/tooltip'
 import Button from '~/components/button'
 import Accordion from '~/components/accordion'
 import Table, { type TColumn } from '~/components/table'
 import Badge from '~/components/badge'
 import ActionButton from '~/components/table/actionButton'
+import Confirmation from '~/components/confirmation'
 
 import FormInput from '~/components/formInput'
 import FormSelect from '~/components/formSelect'
 
-import { useRoleStore } from '~/stores/role'
-import type { TRole } from '~/features/role/types'
+import { useMenuMetaOptionStore } from '~/stores/menuMetaOption'
+import type { TMenuMetaOption } from '~/features/menuMetaOption/types'
 import {
-  useGetListRole,
-  // useDeleteRole
-} from '~/features/role/hook'
+  useGetListMenuMetaOption,
+  useDeleteMenuMetaOption
+} from '~/features/menuMetaOption/hook'
 
 import { type TFilterSchema } from '~/validators/global'
 
-const ListRolePage = () => {
+const ListMenuMetaOptionPage = () => {
   const navigate = useNavigate()
 
-  const roleData = useRoleStore((s) => s.role)
-  const setRoleFilter = useRoleStore((s) => s.setFilter)
+  const menuMetaOptionData = useMenuMetaOptionStore((s) => s.menuMetaOption)
+  const setMenuMetaOptionFilter = useMenuMetaOptionStore((s) => s.setFilter)
 
+  const [showConfirmDelete, setShowConfirmDelete] = useState<boolean>(false)
+  const [selectedData, setSelectedData] = useState<TMenuMetaOption | null>(null)
   const [openFilter, setOpenFilter] = useState<boolean>(false)
 
-  const { isFetching } = useGetListRole(roleData.filter)
+  const { isFetching } = useGetListMenuMetaOption(menuMetaOptionData?.filter)
+  const { mutate: deleteMenuMetaOption, isPending: isDeleting } = useDeleteMenuMetaOption()
 
   const form = useForm<TFilterSchema>({
     defaultValues: {
@@ -43,11 +47,11 @@ const ListRolePage = () => {
     }
   })
 
-  const loadingState = useMemo(() => isFetching, [isFetching])
+  const loadingState = useMemo(() => isFetching || isDeleting, [isFetching, isDeleting])
 
   const defaultSort = useMemo(
-    () => roleData.filter?.orderBy ? parseOrderBy(roleData.filter?.orderBy) : [],
-    [roleData.filter]
+    () => menuMetaOptionData.filter?.orderBy ? parseOrderBy(menuMetaOptionData.filter?.orderBy) : [],
+    [menuMetaOptionData.filter]
   )
 
   const onReset = () => {
@@ -55,8 +59,8 @@ const ListRolePage = () => {
       search: '',
       isActive: undefined
     })
-    setRoleFilter({
-      ...roleData.filter,
+    setMenuMetaOptionFilter({
+      ...menuMetaOptionData.filter,
       page: 1,
       limit: 10,
       search: '',
@@ -66,16 +70,27 @@ const ListRolePage = () => {
   }
 
   const onSubmit = (data: TFilterSchema) => {
-    setRoleFilter({
-      ...roleData.filter,
+    setMenuMetaOptionFilter({
+      ...menuMetaOptionData.filter,
       page: 1,
       search: data.search,
       isActive: data.isActive
     })
   }
 
+  const onDelete = (id: string) => {
+    deleteMenuMetaOption(id, {
+      onSettled: () => onCloseConfirmDelete()
+    })
+  }
+
+  const onCloseConfirmDelete = () => {
+    setSelectedData(null)
+    setShowConfirmDelete(false)
+  }
+
   const columns = useMemo(() => {
-    const cols: TColumn<TRole>[] = []
+    const cols: TColumn<TMenuMetaOption>[] = []
 
     cols.push(
       {
@@ -84,24 +99,41 @@ const ListRolePage = () => {
         sortable: true,
         value: 'name',
         width: {
-          value: 20,
+          value: 25,
           type: '%'
         }
       },
       {
-        id: 'code',
-        header: 'Code',
+        id: 'menuMetaName',
+        header: 'Menu Meta',
         sortable: true,
-        value: 'code',
+        sortColumn: 'menuMetaId',
+        value: 'menuMeta?.name',
+      },
+      {
+        id: 'sequence',
+        header: 'Sequence',
+        sortable: true,
+        value: 'sequence',
+        alignment: { content: { horizontal: 'right' } },
         width: {
-          value: 20,
+          value: 1,
           type: '%'
-        }
+        },
+      },
+      {
+        id: 'additionalPrice',
+        header: 'Additional Price',
+        sortable: true,
+        value: 'additionalPrice',
+        alignment: { content: { horizontal: 'right' } },
+        customRender: (val) => `Rp${formatNumber(val.additionalPrice)}`
       },
       {
         id: 'isActive',
         header: 'Status',
         value: 'isActive',
+        alignment: { content: { horizontal: 'middle' } },
         customRender: (val) => {
           if (val.isActive) {
             return <Badge variant="success">Active</Badge>
@@ -127,41 +159,27 @@ const ListRolePage = () => {
     )
 
     return cols
-  }, [roleData.data])
+  }, [menuMetaOptionData.data])
 
   useEffect(() => {
-    form.setValue('search', roleData?.filter?.search)
-    form.setValue('isActive', roleData?.filter?.isActive)
+    form.setValue('search', menuMetaOptionData?.filter?.search)
+    form.setValue('isActive', menuMetaOptionData?.filter?.isActive)
     setOpenFilter(true)
   }, [])
 
   return (
     <div className="flex w-full flex-col gap-5">
       <Breadcrumb
-        title={'Role'}
-        subtitle={'Role management'}
+        title={'Menu Meta Option'}
+        subtitle={'Menu meta option management'}
         data={
           [
-            { title: 'Role' }
+            { title: 'Menu Meta Option' }
           ]
         }
       />
 
-      <div className="w-full flex flex-row justify-end">
-        <Tooltip label="Add New Role">
-          <Button
-            label={(
-              <div className="flex flex-row gap-1">
-                {!loadingState && <span>+</span>}
-              </div>
-            )}
-            isLoading={loadingState} disabled={loadingState}
-            onClick={() => navigate('/master/role-management/role/create')}
-          />
-        </Tooltip>
-      </div>
-
-      <Accordion title="Filter Role " open={openFilter} onOpenChange={setOpenFilter}>
+      <Accordion title="Filter Menu Meta Option" open={openFilter} onOpenChange={setOpenFilter}>
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="w-full flex flex-col gap-3">
             <div className="w-full">
@@ -195,43 +213,64 @@ const ListRolePage = () => {
 
       <Card>
         <div className="w-full flex flex-col gap-5">
-          <Table<TRole>
+          <Table<TMenuMetaOption>
             withIncrement
             isLoading={loadingState}
             columns={columns}
-            data={roleData.data ?? []}
+            data={menuMetaOptionData.data ?? []}
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <ActionButton onClick={() => navigate(`/master/role-management/role/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  <Access access={["menumetaoption.view", "menumetaoption.update"]}>
+                    <ActionButton onClick={() => navigate(`/master/menu-management/menu-meta-option/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  </Access>
+                  <Access access={"menumetaoption.delete"}>
+                    <ActionButton
+                      onClick={() => {
+                        setSelectedData(item)
+                        setShowConfirmDelete(true)
+                      }}
+                      type="delete"
+                      tooltip="Hapus"
+                    />
+                  </Access>
                 </div>
               )
             }}
-            pagination={roleData?.pagination}
+            pagination={menuMetaOptionData?.pagination}
             defaultSort={defaultSort}
             onSortChange={(sort) => {
-              setRoleFilter({
-                ...roleData.filter,
+              setMenuMetaOptionFilter({
+                ...menuMetaOptionData.filter,
                 orderBy: sort?.length > 0 ? formatOrderBy(sort) : undefined
               })
             }}
             onLimitChange={(limit) => {
-              setRoleFilter({
-                ...roleData.filter,
+              setMenuMetaOptionFilter({
+                ...menuMetaOptionData.filter,
+                page: 1,
                 limit
               })
             }}
             onPageChange={(page) => {
-              setRoleFilter({
-                ...roleData.filter,
+              setMenuMetaOptionFilter({
+                ...menuMetaOptionData.filter,
                 page
               })
             }}
           />
         </div>
       </Card>
+
+      <Confirmation
+        open={showConfirmDelete}
+        title="Delete Menu Meta Option"
+        message={`Apakah anda yakin ingin menghapus ${selectedData?.name}?`}
+        onClose={() => onCloseConfirmDelete()}
+        onConfirm={() => onDelete(selectedData?.id!)}
+      />
     </div>
   )
 }
 
-export default ListRolePage
+export default ListMenuMetaOptionPage

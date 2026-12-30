@@ -5,35 +5,37 @@ import { useNavigate } from 'react-router'
 
 import { formatOrderBy, parseOrderBy } from '~/lib/transformer'
 
+import Access from '~/components/access'
 import Card from '~/components/card'
 import Breadcrumb from '~/components/breadcrumb'
+import Tooltip from '~/components/tooltip'
 import Button from '~/components/button'
 import Accordion from '~/components/accordion'
 import Table, { type TColumn } from '~/components/table'
-import Badge, { type BadgeVariant } from '~/components/badge'
+import Badge from '~/components/badge'
 import ActionButton from '~/components/table/actionButton'
 
 import FormInput from '~/components/formInput'
 import FormSelect from '~/components/formSelect'
 
-import { useRoleStore } from '~/stores/role'
-import type { TRole } from '~/features/role/types'
+import { useFeatureStore } from '~/stores/feature'
+import type { TFeature } from '~/features/feature/types'
 import {
-  useGetListRole,
-  // useDeleteRole
-} from '~/features/role/hook'
+  useGetListFeature,
+  // useDeleteFeature
+} from '~/features/feature/hook'
 
 import { type TFilterSchema } from '~/validators/global'
 
-const ListRolePermissionPage = () => {
+const ListFeaturePage = () => {
   const navigate = useNavigate()
 
-  const roleData = useRoleStore((s) => s.role)
-  const setRoleFilter = useRoleStore((s) => s.setFilter)
+  const featureData = useFeatureStore((s) => s.feature)
+  const setFeatureFilter = useFeatureStore((s) => s.setFilter)
 
   const [openFilter, setOpenFilter] = useState<boolean>(false)
 
-  const { isFetching } = useGetListRole(roleData.filter)
+  const { isFetching } = useGetListFeature(featureData.filter)
 
   const form = useForm<TFilterSchema>({
     defaultValues: {
@@ -45,8 +47,8 @@ const ListRolePermissionPage = () => {
   const loadingState = useMemo(() => isFetching, [isFetching])
 
   const defaultSort = useMemo(
-    () => roleData.filter?.orderBy ? parseOrderBy(roleData.filter?.orderBy) : [],
-    [roleData.filter]
+    () => featureData.filter?.orderBy ? parseOrderBy(featureData.filter?.orderBy) : [],
+    [featureData.filter]
   )
 
   const onReset = () => {
@@ -54,8 +56,8 @@ const ListRolePermissionPage = () => {
       search: '',
       isActive: undefined
     })
-    setRoleFilter({
-      ...roleData.filter,
+    setFeatureFilter({
+      ...featureData.filter,
       page: 1,
       limit: 10,
       search: '',
@@ -65,8 +67,8 @@ const ListRolePermissionPage = () => {
   }
 
   const onSubmit = (data: TFilterSchema) => {
-    setRoleFilter({
-      ...roleData.filter,
+    setFeatureFilter({
+      ...featureData.filter,
       page: 1,
       search: data.search,
       isActive: data.isActive
@@ -74,7 +76,7 @@ const ListRolePermissionPage = () => {
   }
 
   const columns = useMemo(() => {
-    const cols: TColumn<TRole>[] = []
+    const cols: TColumn<TFeature>[] = []
 
     cols.push(
       {
@@ -110,29 +112,6 @@ const ListRolePermissionPage = () => {
         }
       },
       {
-        id: 'configuration',
-        header: 'Configuration',
-        sortable: true,
-        value: 'rolePermission',
-        width: {
-          value: 20,
-          type: '%'
-        },
-        alignment: { content: { horizontal: 'middle' } },
-        customRender: (val) => {
-          const config: {
-            variant: BadgeVariant,
-            text: string
-          } = val.rolePermission
-              ? { variant: 'success', text: 'Configured' }
-              : { variant: 'danger', text: 'Not Configured Yet' }
-
-          return (
-            <Badge variant={config.variant}>{config.text}</Badge>
-          )
-        }
-      },
-      {
         id: 'createdAt',
         header: 'Created Date',
         sortable: true,
@@ -149,27 +128,43 @@ const ListRolePermissionPage = () => {
     )
 
     return cols
-  }, [roleData.data])
+  }, [featureData.data])
 
   useEffect(() => {
-    form.setValue('search', roleData?.filter?.search)
-    form.setValue('isActive', roleData?.filter?.isActive)
+    form.setValue('search', featureData?.filter?.search)
+    form.setValue('isActive', featureData?.filter?.isActive)
     setOpenFilter(true)
   }, [])
 
   return (
     <div className="flex w-full flex-col gap-5">
       <Breadcrumb
-        title={'Role Permission'}
-        subtitle={'Role permission management'}
+        title={'Feature'}
+        subtitle={'Feature management'}
         data={
           [
-            { title: 'Role Permission' }
+            { title: 'Feature' }
           ]
         }
       />
 
-      <Accordion title="Filter Role Permission" open={openFilter} onOpenChange={setOpenFilter}>
+      <Access access="feature.create">
+        <div className="w-full flex flex-row justify-end">
+          <Tooltip label="Add New Feature ">
+            <Button
+              label={(
+                <div className="flex flex-row gap-1">
+                  {!loadingState && <span>+</span>}
+                </div>
+              )}
+              isLoading={loadingState} disabled={loadingState}
+              onClick={() => navigate('/master/feature-management/feature/create')}
+            />
+          </Tooltip>
+        </div>
+      </Access>
+
+      <Accordion title="Filter Feature " open={openFilter} onOpenChange={setOpenFilter}>
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="w-full flex flex-col gap-3">
             <div className="w-full">
@@ -203,35 +198,37 @@ const ListRolePermissionPage = () => {
 
       <Card>
         <div className="w-full flex flex-col gap-5">
-          <Table<TRole>
+          <Table<TFeature>
             withIncrement
             isLoading={loadingState}
             columns={columns}
-            data={roleData.data ?? []}
+            data={featureData.data ?? []}
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <ActionButton onClick={() => navigate(`/master/access-management/role-permission/update?roleId=${item.id}`)} type="edit" tooltip="Ubah" />
+                  <Access access={["feature.view", "feature.update"]}>
+                    <ActionButton onClick={() => navigate(`/master/feature-management/feature/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  </Access>
                 </div>
               )
             }}
-            pagination={roleData?.pagination}
+            pagination={featureData?.pagination}
             defaultSort={defaultSort}
             onSortChange={(sort) => {
-              setRoleFilter({
-                ...roleData.filter,
+              setFeatureFilter({
+                ...featureData.filter,
                 orderBy: sort?.length > 0 ? formatOrderBy(sort) : undefined
               })
             }}
             onLimitChange={(limit) => {
-              setRoleFilter({
-                ...roleData.filter,
+              setFeatureFilter({
+                ...featureData.filter,
                 limit
               })
             }}
             onPageChange={(page) => {
-              setRoleFilter({
-                ...roleData.filter,
+              setFeatureFilter({
+                ...featureData.filter,
                 page
               })
             }}
@@ -242,4 +239,4 @@ const ListRolePermissionPage = () => {
   )
 }
 
-export default ListRolePermissionPage
+export default ListFeaturePage

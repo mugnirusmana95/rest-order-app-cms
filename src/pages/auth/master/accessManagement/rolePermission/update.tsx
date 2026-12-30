@@ -48,7 +48,7 @@ const UpdateRolePermissionPage = () => {
   const { data: roleData, isLoading: roleLoading } = useDetailRole(roleId, {
     enabled: !!roleId,
   })
-  const { data: rolePermissionData, isLoading: rolePermissionLoading } = useDetailRolePermission(String(roleData?.id), {
+  const { data: rolePermissionData, refetch: rolePermissionRefetch, isLoading: rolePermissionLoading } = useDetailRolePermission(String(roleData?.id), {
     enabled: !!roleData?.id
   })
 
@@ -80,6 +80,8 @@ const UpdateRolePermissionPage = () => {
       access: [],
     },
   })
+
+  const formRole = form.watch('role')
 
   const accessList = useWatch({
     control: form.control,
@@ -270,7 +272,7 @@ const UpdateRolePermissionPage = () => {
     )
 
     form.setValue('access', mappedAccess)
-  }, [rolePermissionData, form])
+  }, [rolePermissionData, form, formRole])
 
   return (
     <div className="flex w-full flex-col gap-5">
@@ -405,7 +407,7 @@ const UpdateRolePermissionPage = () => {
                       <tr
                         key={`body-role-permission-${feature.id ?? featureIndex}`}
                       >
-                        <td className="p-2 border border-theme-border">
+                        <td className="p-2 bg-theme-main-invert dark:bg-theme-secondary border border-theme-border">
                           <FormCheckbox
                             label={
                               <div className="w-full flex flex-wrap gap-1">
@@ -469,10 +471,18 @@ const UpdateRolePermissionPage = () => {
             <div className="w-full flex flex-row gap-3 md:gap-5 justify-end">
               <Button
                 isLoading={isLoading}
-                disabled={isLoading || roleData?.code === "su" || roleData?.code === "user"}
+                disabled={isLoading || roleData?.code === "su" || roleData?.code === "user" || !roleData?.id}
                 type="reset"
                 variant="reset"
                 label="Reset"
+                onClick={() => {
+                  const roleData = form.getValues('role')
+                  form.reset({
+                    role: roleData,
+                    access: []
+                  })
+                  rolePermissionRefetch()
+                }}
               />
 
               <Button
@@ -490,7 +500,12 @@ const UpdateRolePermissionPage = () => {
         open={showUpdate}
         type="question"
         title="Update Role Permission"
-        message="Update the Data now?"
+        message={(
+          <div className="w-full flex flex-col">
+            <span>Update the Data now?</span>
+            <span className="text-xs">All users with the <b>{formRole?.name}</b> role will be forced to log out in order to apply changes to their roles and permissions.</span>
+          </div>
+        )}
         isLoading={isLoading}
         onClose={() => setShowUpdate(false)}
         onConfirm={() => onUpdate()}

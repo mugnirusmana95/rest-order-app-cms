@@ -5,6 +5,9 @@ import { useNavigate } from 'react-router'
 
 import { formatOrderBy, parseOrderBy } from '~/lib/transformer'
 
+import type { TMenuCategory } from '~/features/menuCategory/types'
+
+import Access from '~/components/access'
 import Card from '~/components/card'
 import Breadcrumb from '~/components/breadcrumb'
 import Tooltip from '~/components/tooltip'
@@ -12,29 +15,33 @@ import Button from '~/components/button'
 import Accordion from '~/components/accordion'
 import Table, { type TColumn } from '~/components/table'
 import Badge from '~/components/badge'
+import ImageRender from '~/components/imageRender'
 import ActionButton from '~/components/table/actionButton'
+import Confirmation from '~/components/confirmation'
 
 import FormInput from '~/components/formInput'
 import FormSelect from '~/components/formSelect'
 
-import { usePermissionStore } from '~/stores/permission'
-import type { TPermission } from '~/features/permission/types'
+import { useMenuCategoryStore } from '~/stores/menuCategory'
 import {
-  useGetListPermission,
-  // useDeletePermission
-} from '~/features/permission/hook'
+  useGetListMenuCategory,
+  useDeleteMenuCategory
+} from '~/features/menuCategory/hook'
 
 import { type TFilterSchema } from '~/validators/global'
 
-const ListPermissionPage = () => {
+const ListMenuCategoryPage = () => {
   const navigate = useNavigate()
 
-  const permissionData = usePermissionStore((s) => s.permission)
-  const setPermissionFilter = usePermissionStore((s) => s.setFilter)
+  const menuCategoryData = useMenuCategoryStore((s) => s.menuCategory)
+  const setMenuCategoryFilter = useMenuCategoryStore((s) => s.setFilter)
 
   const [openFilter, setOpenFilter] = useState<boolean>(false)
+  const [showConfirmDelete, setShowConfirmDelete] = useState<boolean>(false)
+  const [selectedData, setSelectedData] = useState<TMenuCategory | null>(null)
 
-  const { isFetching } = useGetListPermission(permissionData.filter)
+  const { isFetching } = useGetListMenuCategory(menuCategoryData?.filter)
+  const { mutate: deleteMenuCategory, isPending: isDeleting } = useDeleteMenuCategory()
 
   const form = useForm<TFilterSchema>({
     defaultValues: {
@@ -43,20 +50,13 @@ const ListPermissionPage = () => {
     }
   })
 
-  const loadingState = useMemo(() => isFetching, [isFetching])
-
-  const defaultSort = useMemo(
-    () => permissionData.filter?.orderBy ? parseOrderBy(permissionData.filter?.orderBy) : [],
-    [permissionData.filter]
-  )
-
   const onReset = () => {
     form.reset({
       search: '',
       isActive: undefined
     })
-    setPermissionFilter({
-      ...permissionData.filter,
+    setMenuCategoryFilter({
+      ...menuCategoryData.filter,
       page: 1,
       limit: 10,
       search: '',
@@ -66,16 +66,34 @@ const ListPermissionPage = () => {
   }
 
   const onSubmit = (data: TFilterSchema) => {
-    setPermissionFilter({
-      ...permissionData.filter,
+    setMenuCategoryFilter({
+      ...menuCategoryData.filter,
       page: 1,
       search: data.search,
       isActive: data.isActive
     })
   }
 
+  const onDelete = (id: string) => {
+    deleteMenuCategory(id, {
+      onSettled: () => onCloseConfirmDelete()
+    })
+  }
+
+  const onCloseConfirmDelete = () => {
+    setSelectedData(null)
+    setShowConfirmDelete(false)
+  }
+
+  const loadingState = useMemo(() => isFetching || isDeleting, [isFetching, isDeleting])
+
+  const defaultSort = useMemo(
+    () => menuCategoryData.filter?.orderBy ? parseOrderBy(menuCategoryData.filter?.orderBy) : [],
+    [menuCategoryData.filter]
+  )
+
   const columns = useMemo(() => {
-    const cols: TColumn<TPermission>[] = []
+    const cols: TColumn<TMenuCategory>[] = []
 
     cols.push(
       {
@@ -84,18 +102,19 @@ const ListPermissionPage = () => {
         sortable: true,
         value: 'name',
         width: {
-          value: 20,
+          value: 50,
           type: '%'
-        }
-      },
-      {
-        id: 'code',
-        header: 'Code',
-        sortable: true,
-        value: 'code',
-        width: {
-          value: 20,
-          type: '%'
+        },
+        customRender: (val) => {
+          return (
+            <div className="w-full flex flex-row gap-3">
+              <div className="w-20 h-13"><ImageRender fileId={val.fileId} /></div>
+              <div className="w-full flex flex-col gap-1">
+                <span className="font-bold">{val.name}</span>
+                <div className="w-fit"><Badge>{val.slug}</Badge></div>
+              </div>
+            </div>
+          )
         }
       },
       {
@@ -127,41 +146,43 @@ const ListPermissionPage = () => {
     )
 
     return cols
-  }, [permissionData.data])
+  }, [menuCategoryData.data])
 
   useEffect(() => {
-    form.setValue('search', permissionData?.filter?.search)
-    form.setValue('isActive', permissionData?.filter?.isActive)
+    form.setValue('search', menuCategoryData?.filter?.search)
+    form.setValue('isActive', menuCategoryData?.filter?.isActive)
     setOpenFilter(true)
   }, [])
 
   return (
     <div className="flex w-full flex-col gap-5">
       <Breadcrumb
-        title={'Permission'}
-        subtitle={'Permission management'}
+        title={'Menu Category'}
+        subtitle={'Menu category management'}
         data={
           [
-            { title: 'Permission' }
+            { title: 'Menu Category' }
           ]
         }
       />
 
-      <div className="w-full flex flex-row justify-end">
-        <Tooltip label="Add New Permission ">
-          <Button
-            label={(
-              <div className="flex flex-row gap-1">
-                {!loadingState && <span>+</span>}
-              </div>
-            )}
-            isLoading={loadingState} disabled={loadingState}
-            onClick={() => navigate('/master/permission-management/permission/create')}
-          />
-        </Tooltip>
-      </div>
+      <Access access={"menucategory.create"}>
+        <div className="w-full flex flex-row justify-end">
+          <Tooltip label="Add New Menu Category">
+            <Button
+              label={(
+                <div className="flex flex-row gap-1">
+                  {!loadingState && <span>+</span>}
+                </div>
+              )}
+              isLoading={loadingState} disabled={loadingState}
+              onClick={() => navigate('/master/menu-management/menu-category/create')}
+            />
+          </Tooltip>
+        </div>
+      </Access>
 
-      <Accordion title="Filter Permission " open={openFilter} onOpenChange={setOpenFilter}>
+      <Accordion title="Filter Menu Category" open={openFilter} onOpenChange={setOpenFilter}>
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="w-full flex flex-col gap-3">
             <div className="w-full">
@@ -195,43 +216,66 @@ const ListPermissionPage = () => {
 
       <Card>
         <div className="w-full flex flex-col gap-5">
-          <Table<TPermission>
+          <Table<TMenuCategory>
             withIncrement
             isLoading={loadingState}
             columns={columns}
-            data={permissionData.data ?? []}
+            data={menuCategoryData.data ?? []}
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <ActionButton onClick={() => navigate(`/master/permission-management/permission/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  <Access access={["menucategory.view", "menucategory.update"]}>
+                    <ActionButton onClick={() => navigate(`/master/menu-management/menu-category/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  </Access>
+                  <Access access={"menucategory.delete"}>
+                    <ActionButton
+                      onClick={() => {
+                        setSelectedData(item)
+                        setShowConfirmDelete(true)
+                      }}
+                      type="delete"
+                      tooltip="Hapus"
+                    />
+                  </Access>
                 </div>
               )
             }}
-            pagination={permissionData?.pagination}
+            pagination={menuCategoryData?.pagination}
             defaultSort={defaultSort}
             onSortChange={(sort) => {
-              setPermissionFilter({
-                ...permissionData.filter,
+              setMenuCategoryFilter({
+                ...menuCategoryData.filter,
                 orderBy: sort?.length > 0 ? formatOrderBy(sort) : undefined
               })
             }}
             onLimitChange={(limit) => {
-              setPermissionFilter({
-                ...permissionData.filter,
+              setMenuCategoryFilter({
+                ...menuCategoryData.filter,
                 limit
               })
             }}
             onPageChange={(page) => {
-              setPermissionFilter({
-                ...permissionData.filter,
+              setMenuCategoryFilter({
+                ...menuCategoryData.filter,
                 page
               })
             }}
           />
         </div>
       </Card>
+
+      <Confirmation
+        open={showConfirmDelete}
+        isLoading={loadingState}
+        title="Delete Menu Category"
+        message={(
+          <>Delete Menu Category <span className="font-extrabold italic">{selectedData?.name}</span></>
+        )}
+        onClose={() => onCloseConfirmDelete()}
+        onConfirm={() => onDelete(selectedData?.id!)}
+      />
     </div>
   )
 }
 
-export default ListPermissionPage
+export default ListMenuCategoryPage

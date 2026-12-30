@@ -3,8 +3,9 @@ import moment from 'moment'
 import { useForm, FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 
-import { formatNumber, formatOrderBy, parseOrderBy } from '~/lib/transformer'
+import { formatOrderBy, parseOrderBy } from '~/lib/transformer'
 
+import Access from '~/components/access'
 import Card from '~/components/card'
 import Breadcrumb from '~/components/breadcrumb'
 import Tooltip from '~/components/tooltip'
@@ -17,24 +18,24 @@ import ActionButton from '~/components/table/actionButton'
 import FormInput from '~/components/formInput'
 import FormSelect from '~/components/formSelect'
 
-import { useMenuMetaStore } from '~/stores/menuMeta'
-import type { TMenuMeta } from '~/features/menuMeta/types'
+import { useRoleStore } from '~/stores/role'
+import type { TRole } from '~/features/role/types'
 import {
-  useGetListMenuMeta,
-  // useDeleteMenuMeta
-} from '~/features/menuMeta/hook'
+  useGetListRole,
+  // useDeleteRole
+} from '~/features/role/hook'
 
 import { type TFilterSchema } from '~/validators/global'
 
-const ListMenuMetaPage = () => {
+const ListRolePage = () => {
   const navigate = useNavigate()
 
-  const menuMetaData = useMenuMetaStore((s) => s.menuMeta)
-  const setMenuMetaFilter = useMenuMetaStore((s) => s.setFilter)
+  const roleData = useRoleStore((s) => s.role)
+  const setRoleFilter = useRoleStore((s) => s.setFilter)
 
   const [openFilter, setOpenFilter] = useState<boolean>(false)
 
-  const { isFetching } = useGetListMenuMeta(menuMetaData?.filter)
+  const { isFetching } = useGetListRole(roleData.filter)
 
   const form = useForm<TFilterSchema>({
     defaultValues: {
@@ -46,8 +47,8 @@ const ListMenuMetaPage = () => {
   const loadingState = useMemo(() => isFetching, [isFetching])
 
   const defaultSort = useMemo(
-    () => menuMetaData.filter?.orderBy ? parseOrderBy(menuMetaData.filter?.orderBy) : [],
-    [menuMetaData.filter]
+    () => roleData.filter?.orderBy ? parseOrderBy(roleData.filter?.orderBy) : [],
+    [roleData.filter]
   )
 
   const onReset = () => {
@@ -55,8 +56,8 @@ const ListMenuMetaPage = () => {
       search: '',
       isActive: undefined
     })
-    setMenuMetaFilter({
-      ...menuMetaData.filter,
+    setRoleFilter({
+      ...roleData.filter,
       page: 1,
       limit: 10,
       search: '',
@@ -66,8 +67,8 @@ const ListMenuMetaPage = () => {
   }
 
   const onSubmit = (data: TFilterSchema) => {
-    setMenuMetaFilter({
-      ...menuMetaData.filter,
+    setRoleFilter({
+      ...roleData.filter,
       page: 1,
       search: data.search,
       isActive: data.isActive
@@ -75,7 +76,7 @@ const ListMenuMetaPage = () => {
   }
 
   const columns = useMemo(() => {
-    const cols: TColumn<TMenuMeta>[] = []
+    const cols: TColumn<TRole>[] = []
 
     cols.push(
       {
@@ -84,35 +85,18 @@ const ListMenuMetaPage = () => {
         sortable: true,
         value: 'name',
         width: {
-          value: 25,
+          value: 20,
           type: '%'
         }
       },
       {
-        id: 'menuMetaOptions',
-        header: 'Options',
-        sortable: false,
-        value: 'menuMetaOptions',
+        id: 'code',
+        header: 'Code',
+        sortable: true,
+        value: 'code',
         width: {
-          value: 25,
+          value: 20,
           type: '%'
-        },
-        customRender: (item) => {
-          return (
-            <div className="w-full flex flex-wrap gap-3">
-              {item.menuMetaOptions?.map((item, index) => {
-                const additionalPrice = () => {
-                  if (item.additionalPrice > 0) {
-                    return <span>- Rp{formatNumber(item.additionalPrice)}</span>
-                  }
-                  return <></>
-                }
-                return (
-                  <Badge key={`badge-option-${item.id}-${index}`} variant={!item?.isActive ? 'danger' : 'default'} ><div className="whitespace-nowrap">{item.sequence}. {item.name} {additionalPrice()}</div></Badge>
-                )
-              })}
-            </div>
-          )
         }
       },
       {
@@ -144,41 +128,43 @@ const ListMenuMetaPage = () => {
     )
 
     return cols
-  }, [menuMetaData.data])
+  }, [roleData.data])
 
   useEffect(() => {
-    form.setValue('search', menuMetaData?.filter?.search)
-    form.setValue('isActive', menuMetaData?.filter?.isActive)
+    form.setValue('search', roleData?.filter?.search)
+    form.setValue('isActive', roleData?.filter?.isActive)
     setOpenFilter(true)
   }, [])
 
   return (
     <div className="flex w-full flex-col gap-5">
       <Breadcrumb
-        title={'Menu Meta'}
-        subtitle={'Menu meta management'}
+        title={'Role'}
+        subtitle={'Role management'}
         data={
           [
-            { title: 'Menu Meta' }
+            { title: 'Role' }
           ]
         }
       />
 
-      <div className="w-full flex flex-row justify-end">
-        <Tooltip label="Add New Menu Meta">
-          <Button
-            label={(
-              <div className="flex flex-row gap-1">
-                {!loadingState && <span>+</span>}
-              </div>
-            )}
-            isLoading={loadingState} disabled={loadingState}
-            onClick={() => navigate('/master/menu-management/menu-meta/create')}
-          />
-        </Tooltip>
-      </div>
+      <Access access={"role.create"}>
+        <div className="w-full flex flex-row justify-end">
+          <Tooltip label="Add New Role">
+            <Button
+              label={(
+                <div className="flex flex-row gap-1">
+                  {!loadingState && <span>+</span>}
+                </div>
+              )}
+              isLoading={loadingState} disabled={loadingState}
+              onClick={() => navigate('/master/role-management/role/create')}
+            />
+          </Tooltip>
+        </div>
+      </Access>
 
-      <Accordion title="Filter Menu Meta" open={openFilter} onOpenChange={setOpenFilter}>
+      <Accordion title="Filter Role " open={openFilter} onOpenChange={setOpenFilter}>
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="w-full flex flex-col gap-3">
             <div className="w-full">
@@ -212,35 +198,37 @@ const ListMenuMetaPage = () => {
 
       <Card>
         <div className="w-full flex flex-col gap-5">
-          <Table<TMenuMeta>
+          <Table<TRole>
             withIncrement
             isLoading={loadingState}
             columns={columns}
-            data={menuMetaData.data ?? []}
+            data={roleData.data ?? []}
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <ActionButton onClick={() => navigate(`/master/menu-management/menu-meta/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  <Access access={["role.view", "role.update"]}>
+                    <ActionButton onClick={() => navigate(`/master/role-management/role/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  </Access>
                 </div>
               )
             }}
-            pagination={menuMetaData?.pagination}
+            pagination={roleData?.pagination}
             defaultSort={defaultSort}
             onSortChange={(sort) => {
-              setMenuMetaFilter({
-                ...menuMetaData.filter,
+              setRoleFilter({
+                ...roleData.filter,
                 orderBy: sort?.length > 0 ? formatOrderBy(sort) : undefined
               })
             }}
             onLimitChange={(limit) => {
-              setMenuMetaFilter({
-                ...menuMetaData.filter,
+              setRoleFilter({
+                ...roleData.filter,
                 limit
               })
             }}
             onPageChange={(page) => {
-              setMenuMetaFilter({
-                ...menuMetaData.filter,
+              setRoleFilter({
+                ...roleData.filter,
                 page
               })
             }}
@@ -251,4 +239,4 @@ const ListMenuMetaPage = () => {
   )
 }
 
-export default ListMenuMetaPage
+export default ListRolePage

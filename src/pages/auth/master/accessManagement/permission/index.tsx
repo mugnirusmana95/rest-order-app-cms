@@ -3,41 +3,39 @@ import moment from 'moment'
 import { useForm, FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 
-import { formatNumber, formatOrderBy, parseOrderBy } from '~/lib/transformer'
+import { formatOrderBy, parseOrderBy } from '~/lib/transformer'
 
+import Access from '~/components/access'
 import Card from '~/components/card'
 import Breadcrumb from '~/components/breadcrumb'
+import Tooltip from '~/components/tooltip'
 import Button from '~/components/button'
 import Accordion from '~/components/accordion'
 import Table, { type TColumn } from '~/components/table'
 import Badge from '~/components/badge'
 import ActionButton from '~/components/table/actionButton'
-import Confirmation from '~/components/confirmation'
 
 import FormInput from '~/components/formInput'
 import FormSelect from '~/components/formSelect'
 
-import { useMenuMetaOptionStore } from '~/stores/menuMetaOption'
-import type { TMenuMetaOption } from '~/features/menuMetaOption/types'
+import { usePermissionStore } from '~/stores/permission'
+import type { TPermission } from '~/features/permission/types'
 import {
-  useGetListMenuMetaOption,
-  useDeleteMenuMetaOption
-} from '~/features/menuMetaOption/hook'
+  useGetListPermission,
+  // useDeletePermission
+} from '~/features/permission/hook'
 
 import { type TFilterSchema } from '~/validators/global'
 
-const ListMenuMetaOptionPage = () => {
+const ListPermissionPage = () => {
   const navigate = useNavigate()
 
-  const menuMetaOptionData = useMenuMetaOptionStore((s) => s.menuMetaOption)
-  const setMenuMetaOptionFilter = useMenuMetaOptionStore((s) => s.setFilter)
+  const permissionData = usePermissionStore((s) => s.permission)
+  const setPermissionFilter = usePermissionStore((s) => s.setFilter)
 
-  const [showConfirmDelete, setShowConfirmDelete] = useState<boolean>(false)
-  const [selectedData, setSelectedData] = useState<TMenuMetaOption | null>(null)
   const [openFilter, setOpenFilter] = useState<boolean>(false)
 
-  const { isFetching } = useGetListMenuMetaOption(menuMetaOptionData?.filter)
-  const { mutate: deleteMenuMetaOption, isPending: isDeleting } = useDeleteMenuMetaOption()
+  const { isFetching } = useGetListPermission(permissionData.filter)
 
   const form = useForm<TFilterSchema>({
     defaultValues: {
@@ -46,11 +44,11 @@ const ListMenuMetaOptionPage = () => {
     }
   })
 
-  const loadingState = useMemo(() => isFetching || isDeleting, [isFetching, isDeleting])
+  const loadingState = useMemo(() => isFetching, [isFetching])
 
   const defaultSort = useMemo(
-    () => menuMetaOptionData.filter?.orderBy ? parseOrderBy(menuMetaOptionData.filter?.orderBy) : [],
-    [menuMetaOptionData.filter]
+    () => permissionData.filter?.orderBy ? parseOrderBy(permissionData.filter?.orderBy) : [],
+    [permissionData.filter]
   )
 
   const onReset = () => {
@@ -58,8 +56,8 @@ const ListMenuMetaOptionPage = () => {
       search: '',
       isActive: undefined
     })
-    setMenuMetaOptionFilter({
-      ...menuMetaOptionData.filter,
+    setPermissionFilter({
+      ...permissionData.filter,
       page: 1,
       limit: 10,
       search: '',
@@ -69,27 +67,16 @@ const ListMenuMetaOptionPage = () => {
   }
 
   const onSubmit = (data: TFilterSchema) => {
-    setMenuMetaOptionFilter({
-      ...menuMetaOptionData.filter,
+    setPermissionFilter({
+      ...permissionData.filter,
       page: 1,
       search: data.search,
       isActive: data.isActive
     })
   }
 
-  const onDelete = (id: string) => {
-    deleteMenuMetaOption(id, {
-      onSettled: () => onCloseConfirmDelete()
-    })
-  }
-
-  const onCloseConfirmDelete = () => {
-    setSelectedData(null)
-    setShowConfirmDelete(false)
-  }
-
   const columns = useMemo(() => {
-    const cols: TColumn<TMenuMetaOption>[] = []
+    const cols: TColumn<TPermission>[] = []
 
     cols.push(
       {
@@ -98,41 +85,24 @@ const ListMenuMetaOptionPage = () => {
         sortable: true,
         value: 'name',
         width: {
-          value: 25,
+          value: 20,
           type: '%'
         }
       },
       {
-        id: 'menuMetaName',
-        header: 'Menu Meta',
+        id: 'code',
+        header: 'Code',
         sortable: true,
-        sortColumn: 'menuMetaId',
-        value: 'menuMeta?.name',
-      },
-      {
-        id: 'sequence',
-        header: 'Sequence',
-        sortable: true,
-        value: 'sequence',
-        alignment: { content: { horizontal: 'right' } },
+        value: 'code',
         width: {
-          value: 1,
+          value: 20,
           type: '%'
-        },
-      },
-      {
-        id: 'additionalPrice',
-        header: 'Additional Price',
-        sortable: true,
-        value: 'additionalPrice',
-        alignment: { content: { horizontal: 'right' } },
-        customRender: (val) => `Rp${formatNumber(val.additionalPrice)}`
+        }
       },
       {
         id: 'isActive',
         header: 'Status',
         value: 'isActive',
-        alignment: { content: { horizontal: 'middle' } },
         customRender: (val) => {
           if (val.isActive) {
             return <Badge variant="success">Active</Badge>
@@ -158,27 +128,43 @@ const ListMenuMetaOptionPage = () => {
     )
 
     return cols
-  }, [menuMetaOptionData.data])
+  }, [permissionData.data])
 
   useEffect(() => {
-    form.setValue('search', menuMetaOptionData?.filter?.search)
-    form.setValue('isActive', menuMetaOptionData?.filter?.isActive)
+    form.setValue('search', permissionData?.filter?.search)
+    form.setValue('isActive', permissionData?.filter?.isActive)
     setOpenFilter(true)
   }, [])
 
   return (
     <div className="flex w-full flex-col gap-5">
       <Breadcrumb
-        title={'Menu Meta Option'}
-        subtitle={'Menu meta option management'}
+        title={'Permission'}
+        subtitle={'Permission management'}
         data={
           [
-            { title: 'Menu Meta Option' }
+            { title: 'Permission' }
           ]
         }
       />
 
-      <Accordion title="Filter Menu Meta Option" open={openFilter} onOpenChange={setOpenFilter}>
+      <Access access={"permission.create"}>
+        <div className="w-full flex flex-row justify-end">
+          <Tooltip label="Add New Permission ">
+            <Button
+              label={(
+                <div className="flex flex-row gap-1">
+                  {!loadingState && <span>+</span>}
+                </div>
+              )}
+              isLoading={loadingState} disabled={loadingState}
+              onClick={() => navigate('/master/permission-management/permission/create')}
+            />
+          </Tooltip>
+        </div>
+      </Access>
+
+      <Accordion title="Filter Permission " open={openFilter} onOpenChange={setOpenFilter}>
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="w-full flex flex-col gap-3">
             <div className="w-full">
@@ -212,56 +198,45 @@ const ListMenuMetaOptionPage = () => {
 
       <Card>
         <div className="w-full flex flex-col gap-5">
-          <Table<TMenuMetaOption>
+          <Table<TPermission>
             withIncrement
             isLoading={loadingState}
             columns={columns}
-            data={menuMetaOptionData.data ?? []}
+            data={permissionData.data ?? []}
             actionColumn={(item) => {
               return (
                 <div className='flex flex-row items-center gap-2'>
-                  <ActionButton onClick={() => navigate(`/master/menu-management/menu-meta-option/update/${item.id}`)} type="edit" tooltip="Ubah" />
-                  <ActionButton onClick={() => {
-                    setSelectedData(item)
-                    setShowConfirmDelete(true)
-                  }} type="delete" tooltip="Hapus" />
+                  <Access access={["permission.view", "permission.update"]}>
+                    <ActionButton onClick={() => navigate(`/master/permission-management/permission/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                  </Access>
                 </div>
               )
             }}
-            pagination={menuMetaOptionData?.pagination}
+            pagination={permissionData?.pagination}
             defaultSort={defaultSort}
             onSortChange={(sort) => {
-              setMenuMetaOptionFilter({
-                ...menuMetaOptionData.filter,
+              setPermissionFilter({
+                ...permissionData.filter,
                 orderBy: sort?.length > 0 ? formatOrderBy(sort) : undefined
               })
             }}
             onLimitChange={(limit) => {
-              setMenuMetaOptionFilter({
-                ...menuMetaOptionData.filter,
-                page: 1,
+              setPermissionFilter({
+                ...permissionData.filter,
                 limit
               })
             }}
             onPageChange={(page) => {
-              setMenuMetaOptionFilter({
-                ...menuMetaOptionData.filter,
+              setPermissionFilter({
+                ...permissionData.filter,
                 page
               })
             }}
           />
         </div>
       </Card>
-
-      <Confirmation
-        open={showConfirmDelete}
-        title="Delete Menu Meta Option"
-        message={`Apakah anda yakin ingin menghapus ${selectedData?.name}?`}
-        onClose={() => onCloseConfirmDelete()}
-        onConfirm={() => onDelete(selectedData?.id!)}
-      />
     </div>
   )
 }
 
-export default ListMenuMetaOptionPage
+export default ListPermissionPage
