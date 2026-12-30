@@ -14,6 +14,7 @@ import Accordion from '~/components/accordion'
 import Table, { type TColumn } from '~/components/table'
 import Badge from '~/components/badge'
 import ActionButton from '~/components/table/actionButton'
+import Confirmation from '~/components/confirmation'
 
 import FormInput from '~/components/formInput'
 import FormSelect from '~/components/formSelect'
@@ -22,6 +23,7 @@ import { useRoleStore } from '~/stores/role'
 import type { TRole } from '~/features/role/types'
 import {
   useGetListRole,
+  useActivationRole,
   // useDeleteRole
 } from '~/features/role/hook'
 
@@ -34,8 +36,13 @@ const ListRolePage = () => {
   const setRoleFilter = useRoleStore((s) => s.setFilter)
 
   const [openFilter, setOpenFilter] = useState<boolean>(false)
+  const [confirmActivation, setConfirmActivation] = useState<{
+    data?: TRole,
+    open: boolean
+  }>({ data: undefined, open: false })
 
   const { isFetching } = useGetListRole(roleData.filter)
+  const { mutate: setActivation, isPending: isUpdating } = useActivationRole()
 
   const form = useForm<TFilterSchema>({
     defaultValues: {
@@ -44,7 +51,7 @@ const ListRolePage = () => {
     }
   })
 
-  const loadingState = useMemo(() => isFetching, [isFetching])
+  const loadingState = useMemo(() => isFetching || isUpdating, [isFetching, isUpdating])
 
   const defaultSort = useMemo(
     () => roleData.filter?.orderBy ? parseOrderBy(roleData.filter?.orderBy) : [],
@@ -75,6 +82,21 @@ const ListRolePage = () => {
     })
   }
 
+  const onActivation = () => {
+    const data = confirmActivation?.data
+    if (!data?.id) return
+
+    setActivation(
+      {
+        id: String(data.id),
+        body: { isActive: !data.isActive },
+      },
+      {
+        onSettled: () => setConfirmActivation({ data: undefined, open: false }),
+      }
+    )
+  }
+
   const columns = useMemo(() => {
     const cols: TColumn<TRole>[] = []
 
@@ -103,6 +125,7 @@ const ListRolePage = () => {
         id: 'isActive',
         header: 'Status',
         value: 'isActive',
+        alignment: { content: { horizontal: 'middle' } },
         customRender: (val) => {
           if (val.isActive) {
             return <Badge variant="success">Active</Badge>
@@ -209,6 +232,36 @@ const ListRolePage = () => {
                   <Access permissions={["role.view", "role.update"]}>
                     <ActionButton onClick={() => navigate(`/master/access-management/role/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   </Access>
+
+                  {!item?.isActive && (
+                    <Access permissions={"role.update"}>
+                      <ActionButton
+                        onClick={() => {
+                          setConfirmActivation({
+                            data: item,
+                            open: true
+                          })
+                        }}
+                        type="activation"
+                        tooltip="Ubah Menjadi Active"
+                      />
+                    </Access>
+                  )}
+
+                  {item?.isActive && (
+                    <Access permissions={"role.update"}>
+                      <ActionButton
+                        onClick={() => {
+                          setConfirmActivation({
+                            data: item,
+                            open: true
+                          })
+                        }}
+                        type="inactivation"
+                        tooltip="Ubah Menjadi Inactive"
+                      />
+                    </Access>
+                  )}
                 </div>
               )
             }}
@@ -236,6 +289,22 @@ const ListRolePage = () => {
           />
         </div>
       </Card>
+
+      <Confirmation
+        type="question"
+        open={confirmActivation?.open}
+        title={confirmActivation?.data?.isActive ? "Set Inactive" : "Set Active"}
+        message={(
+          <div>Ubah status <b>{confirmActivation?.data?.name}</b> menjadi <b>{confirmActivation?.data?.isActive ? "Inactive" : "Active"}</b></div>
+        )}
+        onClose={() => {
+          setConfirmActivation({
+            data: undefined,
+            open: false
+          })
+        }}
+        onConfirm={() => onActivation()}
+      />
     </div>
   )
 }

@@ -7,6 +7,8 @@ import {
   HiUpload,
   HiCheck,
   HiX,
+  HiCheckCircle,
+  HiBan,
   HiOutlineRefresh,
 } from 'react-icons/hi'
 import Tooltip from '~/components/tooltip'
@@ -19,6 +21,8 @@ type TActionButtonType =
   | 'import'
   | 'approve'
   | 'reject'
+  | 'activation'
+  | 'inactivation'
 
 type TActionButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
   type: TActionButtonType
@@ -67,6 +71,16 @@ const actionConfig: Record<
   reject: {
     label: 'Reject',
     icon: <HiX />,
+    className: 'lg:text-theme-accent lg:bg-transparent text-danger bg-danger-bg hover:text-danger hover:bg-danger-bg',
+  },
+  activation: {
+    label: 'Activate',
+    icon: <HiCheckCircle />,
+    className: 'lg:text-theme-accent lg:bg-transparent text-success bg-success-bg hover:text-success hover:bg-success-bg',
+  },
+  inactivation: {
+    label: 'Deactivate',
+    icon: <HiBan />,
     className: 'lg:text-theme-accent lg:bg-transparent text-danger bg-danger-bg hover:text-danger hover:bg-danger-bg',
   },
 }
