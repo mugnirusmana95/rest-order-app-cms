@@ -3,8 +3,8 @@ import ProfilePage from '~/pages/auth/profile'
 
 import ListPermissionPage from '~/pages/auth/master/accessManagement/permission'
 import UpdatePermissionPage from '~/pages/auth/master/accessManagement/permission/update'
-
 import ListFeaturePage from '~/pages/auth/master/accessManagement/feature'
+import UpdateFeaturePage from '~/pages/auth/master/accessManagement/feature/update'
 
 import ListRolePage from '~/pages/auth/master/accessManagement/role'
 
@@ -30,6 +30,7 @@ export const authRoute = [
   { path: '/master/access-management/permission/update/:id', permissions: ['permission.view', 'permission.update'], element: <UpdatePermissionPage /> },
 
   { path: '/master/access-management/feature', permissions: 'feature.index', element: <ListFeaturePage /> },
+  { path: '/master/access-management/feature/update/:id', permissions: ['feature.vuew', 'feature.update'], element: <UpdateFeaturePage /> },
 
   { path: '/master/access-management/role', permissions: 'role.index', element: <ListRolePage /> },
 

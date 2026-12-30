@@ -190,7 +190,7 @@ const ListFeaturePage = () => {
               return (
                 <div className='flex flex-row items-center gap-2'>
                   <Access permissions={["feature.view", "feature.update"]}>
-                    <ActionButton onClick={() => navigate(`/master/feature-management/feature/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                    <ActionButton onClick={() => navigate(`/master/access-management/feature/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   </Access>
                 </div>
               )
