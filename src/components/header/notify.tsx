@@ -61,14 +61,14 @@ const HeaderNotify = () => {
           relative w-full flex flex-col gap-1 p-2 rounded border transition-colors duration-300
           ${item.hasRead
             ? 'border-theme-border text-theme-text-muted hover:bg-theme-hover'
-            : 'border-theme-accent bg-theme-accent-soft/40 text-theme-text hover:bg-theme-accent-soft/70'
+            : 'border-danger bg-theme-accent-soft/40 text-theme-text hover:bg-theme-accent-soft/70'
           }
           ${item.path ? 'cursor-pointer' : 'cursor-default'}
         `}
         onClick={() => setOpenNotify(false)}
       >
         {!item.hasRead && (
-          <span className="absolute top-3 right-3 w-2 h-2 rounded-full bg-theme-accent transition-colors duration-300 animate-pulse" />
+          <span className="absolute top-3 right-3 w-2 h-2 rounded-full bg-danger transition-colors duration-300 animate-pulse" />
         )}
 
         <span className="font-bold text-sm pr-4">
@@ -115,7 +115,7 @@ const HeaderNotify = () => {
         />
 
         {hasUnRead && (
-          <span className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-2 md:w-3 h-2 md:h-3 rounded-full bg-theme-accent transition-colors duration-300 animate-pulse" />
+          <span className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-2 md:w-3 h-2 md:h-3 rounded-full bg-danger transition-colors duration-300 animate-pulse" />
         )}
       </button>
 
