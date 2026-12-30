@@ -10,5 +10,5 @@ const baseEndpoint = '/v1/menu-configuration'
 export const menuConfigurationApi = {
   list: (params: TFilterPayload) => unwrap(http.get<ApiResponse<PaginatedData<TMenu>>>(baseEndpoint, { params })),
   detail: (menuId: string) => unwrap(http.get<ApiResponse<TMenuConfiguration>>(`${baseEndpoint}/${menuId}`)),
-  update: (menuId: string, body: TUpdateMenuConfigurationPayload) => unwrap(http.put<ApiResponse<TMenuConfiguration>>(`${baseEndpoint}/${menuId}`, body)),
+  update: (menuId: string, body: TUpdateMenuConfigurationPayload) => unwrap(http.patch<ApiResponse<TMenuConfiguration>>(`${baseEndpoint}/${menuId}`, body)),
 }

@@ -7,6 +7,7 @@ import ListFeaturePage from '~/pages/auth/master/accessManagement/feature'
 import UpdateFeaturePage from '~/pages/auth/master/accessManagement/feature/update'
 
 import ListRolePage from '~/pages/auth/master/accessManagement/role'
+import FormRolePage from '~/pages/auth/master/accessManagement/role/form'
 
 import ListRolePermissionPage from '~/pages/auth/master/accessManagement/rolePermission'
 import UpdateRolePermissionPage from '~/pages/auth/master/accessManagement/rolePermission/update'
@@ -33,6 +34,8 @@ export const authRoute = [
   { path: '/master/access-management/feature/update/:id', permissions: ['feature.vuew', 'feature.update'], element: <UpdateFeaturePage /> },
 
   { path: '/master/access-management/role', permissions: 'role.index', element: <ListRolePage /> },
+  { path: '/master/access-management/role/create', permissions: 'role.create', element: <FormRolePage /> },
+  { path: '/master/access-management/role/update/:id', permissions: ['role.view', 'role.update'], element: <FormRolePage /> },
 
   { path: '/master/access-management/role-permission', permissions: 'rolepermission.index', element: <ListRolePermissionPage /> },
   { path: '/master/access-management/role-permission/update', permissions: ['rolepermission.view', 'rolepermission.update'], element: <UpdateRolePermissionPage /> },

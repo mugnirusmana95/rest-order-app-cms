@@ -10,6 +10,6 @@ export const menuMetaApi = {
   list: (params: TFilterSchema) => unwrap(http.get<ApiResponse<PaginatedData<TMenuMeta>>>(baseEndpoint, { params })),
   create: (body: TCreateMenuMetaPayload) => unwrap(http.post<ApiResponse<TMenuMeta>>(baseEndpoint, body)),
   detail: (id: string) => unwrap(http.get<ApiResponse<TMenuMeta>>(`${baseEndpoint}/${id}`)),
-  update: (id: string, body: TUpdateMenuMetaPayload) => unwrap(http.put<ApiResponse<TMenuMeta>>(`${baseEndpoint}/${id}`, body)),
+  update: (id: string, body: TUpdateMenuMetaPayload) => unwrap(http.patch<ApiResponse<TMenuMeta>>(`${baseEndpoint}/${id}`, body)),
   // delete: (id: string) => unwrap(http.delete<ApiResponse<TMenuMeta>>(`${baseEndpoint}/${id}`))
 }

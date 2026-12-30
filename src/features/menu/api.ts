@@ -11,6 +11,6 @@ export const menuApi = {
   list: (params: TFilterPayload) => unwrap(http.get<ApiResponse<PaginatedData<TMenu>>>(baseEndpoint, { params })),
   create: (body: TCreateMenuPayload) => unwrap(http.post<ApiResponse<TMenu>>(baseEndpoint, toFormData(body), { headers: { 'Content-Type': 'multipart/form-data' } })),
   detail: (id: string) => unwrap(http.get<ApiResponse<TMenu>>(`${baseEndpoint}/${id}`)),
-  update: (id: string, body: TUpdateMenuPayload) => unwrap(http.put<ApiResponse<TMenu>>(`${baseEndpoint}/${id}`, toFormData(body), { headers: { 'Content-Type': 'multipart/form-data' } })),
+  update: (id: string, body: TUpdateMenuPayload) => unwrap(http.patch<ApiResponse<TMenu>>(`${baseEndpoint}/${id}`, toFormData(body), { headers: { 'Content-Type': 'multipart/form-data' } })),
   delete: (id: string, body?: { permanentDelete?: boolean }) => unwrap(http.delete<ApiResponse<TMenu>>(`${baseEndpoint}/${id}`, { data: body }))
 }

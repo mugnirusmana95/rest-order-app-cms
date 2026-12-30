@@ -6,7 +6,7 @@ import { defaultPagination } from '~/lib/api-types'
 import { useRoleStore } from '~/stores/role'
 import { roleApi } from '~/features/role/api'
 import type { TFilterSchema } from '~/validators/global'
-import type { TCreateRoleSchema, TUpdateRoleSchema } from '~/validators/role'
+import type { TCreateRoleSchema, TUpdateRoleSchema, TActivationRoleSchema } from '~/validators/role'
 
 export const useGetListRole = (params: TFilterSchema) => {
   const setPagination = useRoleStore((s) => s.setPagination)
@@ -67,6 +67,26 @@ export const useUpdateRole = () => {
     mutationKey: ['update-role'],
     mutationFn: (data: { id: string; body: TUpdateRoleSchema }) =>
       roleApi.update(data.id, data.body),
+    onSuccess: (response, variables) => {
+      toast.success(response.message)
+
+      queryClient.invalidateQueries({
+        queryKey: ['get-list-role'],
+      })
+      queryClient.invalidateQueries({
+        queryKey: ['get-detail-role', variables.id],
+      })
+    },
+  })
+}
+
+export const useActivationRole = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationKey: ['activation-role'],
+    mutationFn: (data: { id: string; body: TActivationRoleSchema }) =>
+      roleApi.activation(data.id, data.body),
     onSuccess: (response, variables) => {
       toast.success(response.message)
 

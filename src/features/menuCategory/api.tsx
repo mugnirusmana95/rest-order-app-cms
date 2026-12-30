@@ -11,6 +11,6 @@ export const menuCategoryApi = {
   list: (params: TFilterSchema) => unwrap(http.get<ApiResponse<PaginatedData<TMenuCategory>>>(baseEndpoint, { params })),
   create: (body: TCreateMenuCategorySchema) => unwrap(http.post<ApiResponse<TMenuCategory>>(baseEndpoint, toFormData(body), { headers: { 'Content-Type': 'multipart/form-data' } })),
   detail: (id: string) => unwrap(http.get<ApiResponse<TMenuCategory>>(`${baseEndpoint}/${id}`)),
-  update: (id: string, body: TUpdateMenuCategorySchema) => unwrap(http.put<ApiResponse<TMenuCategory>>(`${baseEndpoint}/${id}`, toFormData(body), { headers: { 'Content-Type': 'multipart/form-data' } })),
+  update: (id: string, body: TUpdateMenuCategorySchema) => unwrap(http.patch<ApiResponse<TMenuCategory>>(`${baseEndpoint}/${id}`, toFormData(body), { headers: { 'Content-Type': 'multipart/form-data' } })),
   delete: (id: string) => unwrap(http.delete<ApiResponse<TMenuCategory>>(`${baseEndpoint}/${id}`))
 }

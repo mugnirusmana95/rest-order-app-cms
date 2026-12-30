@@ -158,7 +158,7 @@ const ListRolePage = () => {
                 </div>
               )}
               isLoading={loadingState} disabled={loadingState}
-              onClick={() => navigate('/master/role-management/role/create')}
+              onClick={() => navigate('/master/access-management/role/create')}
             />
           </Tooltip>
         </div>
@@ -207,7 +207,7 @@ const ListRolePage = () => {
               return (
                 <div className='flex flex-row items-center gap-2'>
                   <Access permissions={["role.view", "role.update"]}>
-                    <ActionButton onClick={() => navigate(`/master/role-management/role/update/${item.id}`)} type="edit" tooltip="Ubah" />
+                    <ActionButton onClick={() => navigate(`/master/access-management/role/update/${item.id}`)} type="edit" tooltip="Ubah" />
                   </Access>
                 </div>
               )
