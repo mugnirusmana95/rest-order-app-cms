@@ -1,13 +1,26 @@
 import { type TSortInput } from '~/components/table'
 
-export const slugify = (text: string): string => {
+type TOptionSlugifyProp = {
+  type?: 'default' | 'alphabetonly'
+}
+
+export const slugify = (
+  text: string,
+  { type = 'default' }: TOptionSlugifyProp = {}
+): string => {
   if (!text) return ''
 
-  return text
+  const normalize = text
     .toString()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+
+  if (type === 'alphabetonly') {
+    return normalize.replace(/[^a-z]/g, '')
+  }
+
+  return normalize
     .trim()
     .replace(/[^a-z0-9\s-]/g, '')
     .replace(/[\s_-]+/g, '-')

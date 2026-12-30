@@ -223,6 +223,7 @@ const ListFeaturePage = () => {
             onLimitChange={(limit) => {
               setFeatureFilter({
                 ...featureData.filter,
+                page: 1,
                 limit
               })
             }}

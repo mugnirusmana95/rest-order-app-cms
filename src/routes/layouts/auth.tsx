@@ -7,7 +7,9 @@ import Sidebar from '~/components/sidebar'
 import Themebar from '~/components/themebar'
 import Header from '~/components/header'
 
+import { usePermissionStore } from '~/stores/permission'
 import { useFeatureStore } from '~/stores/feature'
+import { useRoleStore } from '~/stores/role'
 
 import { useMenuCategoryStore } from '~/stores/menuCategory'
 import { useMenuMetaStore } from '~/stores/menuMeta'
@@ -17,8 +19,20 @@ import { useMenuConfigurationStore } from '~/stores/menuConfiguration'
 
 const FILTER_GUARDS = [
   {
+    prefis: '/master/access-management/permission',
+    reset: () => usePermissionStore.getState().clearState(),
+  },
+  {
     prefis: '/master/access-management/feature',
     reset: () => useFeatureStore.getState().clearState(),
+  },
+  {
+    prefis: '/master/access-management/role',
+    reset: () => useRoleStore.getState().clearState(),
+  },
+  {
+    prefis: '/master/access-management/role-permission',
+    reset: () => usePermissionStore.getState().clearState(),
   },
   {
     prefix: '/master/menu-management/menu-category',

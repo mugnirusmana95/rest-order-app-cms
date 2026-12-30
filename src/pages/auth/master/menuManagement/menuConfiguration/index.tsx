@@ -327,6 +327,7 @@ const ListMenuPage = () => {
             onLimitChange={(limit) => {
               setMenuFilter({
                 ...menuData.filter,
+                page: 1,
                 limit
               })
             }}

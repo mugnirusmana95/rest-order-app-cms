@@ -223,6 +223,7 @@ const ListRolePage = () => {
             onLimitChange={(limit) => {
               setRoleFilter({
                 ...roleData.filter,
+                page: 1,
                 limit
               })
             }}

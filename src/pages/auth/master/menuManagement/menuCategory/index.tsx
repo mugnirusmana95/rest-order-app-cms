@@ -251,6 +251,7 @@ const ListMenuCategoryPage = () => {
             onLimitChange={(limit) => {
               setMenuCategoryFilter({
                 ...menuCategoryData.filter,
+                page: 1,
                 limit
               })
             }}

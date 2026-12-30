@@ -55,6 +55,7 @@ const UpdateRolePermissionPage = () => {
   const { isLoading: permissionLoading } = useGetListPermission({
     ...permissionState.filter,
     limit: 100,
+    orderBy: 'createdAt,ASC'
   })
   const { isLoading: featureLoading } = useGetListFeature({
     ...featureState.filter,

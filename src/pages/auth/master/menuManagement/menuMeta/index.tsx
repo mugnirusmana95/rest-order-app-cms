@@ -240,6 +240,7 @@ const ListMenuMetaPage = () => {
             onLimitChange={(limit) => {
               setMenuMetaFilter({
                 ...menuMetaData.filter,
+                page: 1,
                 limit
               })
             }}

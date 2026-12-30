@@ -20,7 +20,7 @@ const variantClasses: Record<Exclude<TButtonType, null>, string> = {
 }
 
 const baseClass =
-  'transition-all duration-300 gap-1 border outline-none p-2 rounded cursor-pointer min-w-16 flex items-center justify-center ' +
+  'transition-all duration-300 gap-1 border outline-none py-0.5 px-6 rounded-full cursor-pointer min-w-16 flex items-center justify-center ' +
   'hover:shadow-md disabled:bg-theme-hover disabled:border-theme-border disabled:text-theme-text-muted disabled:opacity-60 disabled:cursor-default disabled:shadow-none'
 
 const Button = ({

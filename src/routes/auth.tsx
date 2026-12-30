@@ -1,9 +1,10 @@
 import DashboardPage from '~/pages/auth/dashboard'
 import ProfilePage from '~/pages/auth/profile'
 
-import ListFeaturePage from '~/pages/auth/master/accessManagement/feature'
-
 import ListPermissionPage from '~/pages/auth/master/accessManagement/permission'
+import UpdatePermissionPage from '~/pages/auth/master/accessManagement/permission/update'
+
+import ListFeaturePage from '~/pages/auth/master/accessManagement/feature'
 
 import ListRolePage from '~/pages/auth/master/accessManagement/role'
 
@@ -26,6 +27,7 @@ export const authRoute = [
   { path: '/profile', element: <ProfilePage /> },
 
   { path: '/master/access-management/permission', permissions: 'permission.index', element: <ListPermissionPage /> },
+  { path: '/master/access-management/permission/update/:id', permissions: ['permission.view', 'permission.update'], element: <UpdatePermissionPage /> },
 
   { path: '/master/access-management/feature', permissions: 'feature.index', element: <ListFeaturePage /> },
 

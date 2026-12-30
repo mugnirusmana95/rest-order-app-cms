@@ -9,11 +9,15 @@ import {
 } from 'react-icons/io5'
 
 import FormToggle from '~/components/formToggle'
-import FormSelect from '~/components/formSelect'
+// import FormSelect from '~/components/formSelect'
 import { useClickOutside } from '~/hooks/useClickOutside'
 import { useTranslation } from '~/hooks/useTranslation'
 import { THEMES, useThemeStore } from '~/stores/theme'
-import { LOCALES, useLocaleStore, type TLocale } from '~/stores/locale'
+// import {
+//   LOCALES,
+//   useLocaleStore,
+//   type TLocale
+// } from '~/stores/locale'
 
 export type TThemebarProps = {
   top?: string
@@ -27,7 +31,10 @@ const Themebar = ({
 }: TThemebarProps) => {
   const [showBar, setShowBar] = useState(false)
   const { mode, theme, setMode, setTheme } = useThemeStore()
-  const { locale, setLocale } = useLocaleStore()
+  // const {
+  //   locale,
+  //   // setLocale
+  // } = useLocaleStore()
   const { t } = useTranslation()
   const scope = { type: 'components', target: 'themebar' } as const
 
@@ -121,7 +128,7 @@ const Themebar = ({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2.5">
+        {/* <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-theme-text-muted transition-colors duration-300">
               {t('languages', { type: 'components', target: 'themebar' })}
@@ -138,7 +145,7 @@ const Themebar = ({
               options={LOCALES.map((l) => ({ value: l, label: l.toUpperCase() }))}
             />
           </div>
-        </div>
+        </div> */}
 
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
